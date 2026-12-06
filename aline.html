@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALINE- Sistem Triase Bencana & Rujukan RS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anybody:wdth,wght@100..150,100..900&display=swap" rel="stylesheet">
+<style>
+/* Grozen Medical (Bring to Type) adalah font berlisensi, bukan Google Fonts. Dipakai jika terpasang di perangkat
+   atau jika file Grozen.woff2 / .otf / .ttf diletakkan satu folder dengan file ini.
+   Jika tidak ada, dipakai pengganti Anybody (extended: tebal untuk judul, tipis untuk subjudul). */
+@font-face{font-family:'GrozenLocal';src:local('Grozen Medical'),local('GrozenMedical'),local('Grozen'),url('Grozen.woff2') format('woff2'),url('Grozen.otf') format('opentype'),url('Grozen.ttf') format('truetype');font-display:swap}
+:root{
+  --primary:#1e3a8a;--primary-2:#2563eb;--accent:#0ea5e9;--rose-d:#2563eb;--blush:#dbeafe;--slate:#cbd5e1;
+  --bg:#eef2f7;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --merah:#ef4444;--kuning:#f59e0b;--hijau:#10b981;--hitam:#334155;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:60px}
+#hSub{font-family:'Anybody','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;font-stretch:150%;font-variation-settings:'wdth' 150;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.4;opacity:1}
+.hdr-logo{display:block;height:46px;width:auto;color:#fff;margin-bottom:4px}
+header{background:linear-gradient(135deg,#1e3a8a,#0369a1);color:#fff;padding:18px 20px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.head-inner{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.head-left{min-width:0}
+.head-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.head-inner>.clock{margin-left:auto}
+header h1{font-size:1.5rem}header p{font-size:.88rem;opacity:.9}
+.head-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.clock{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:700;text-align:right}
+.clock small{display:block;font-size:.72rem;font-weight:400;opacity:.85}
+.live{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;font-size:.8rem;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#4ade80;animation:pulse 1.6s infinite}
+.dot.off{background:#f87171;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);padding:6px 8px 6px 14px;border-radius:999px;font-size:.82rem;font-weight:600;max-width:340px}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button{border:none;background:#fff;color:var(--primary);font-weight:700;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.78rem}
+.wrap{max-width:1240px;margin:18px auto;padding:0 14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(6,1fr)}}
+.stat{background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--border);border-top:5px solid var(--primary-2);box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.stat .n{font-size:1.8rem;font-weight:800;line-height:1.1}
+.stat .l{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.stat.m{border-top-color:var(--merah)}.stat.k{border-top-color:var(--kuning)}.stat.h{border-top-color:var(--hijau)}.stat.b{border-top-color:var(--hitam)}.stat.w{border-top-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:980px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:span 2}}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,.04)}
+.card-title,.card-title span,.rs-n,.rj-t,.box h4{font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;font-weight:800;letter-spacing:-.015em}
+.card-title{font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hint{font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
+.fc{width:100%;padding:10px 12px;border:1px solid var(--slate);border-radius:8px;font-size:.93rem;outline:none;background:#fff;transition:.15s}
+.fc:focus{border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.triase{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tb{padding:10px 4px;border:3px solid transparent;border-radius:9px;color:#fff;font-weight:800;text-align:center;cursor:pointer;font-size:.82rem;opacity:.5;transition:.15s;user-select:none}
+.tb small{display:block;font-weight:500;font-size:.7rem}
+.tb.sel{opacity:1;transform:scale(1.04);box-shadow:0 4px 12px rgba(0,0,0,.25);border-color:rgba(255,255,255,.7)}
+.tb.merah{background:var(--merah)}.tb.kuning{background:var(--kuning)}.tb.hijau{background:var(--hijau)}.tb.hitam{background:var(--hitam)}
+.btn{border:none;border-radius:8px;padding:9px 14px;font-weight:600;font-size:.85rem;cursor:pointer;transition:.15s}
+.btn-primary{background:var(--rose-d);color:#fff;width:100%;padding:13px;font-size:1rem;margin-top:6px}
+.btn-primary:hover{background:#1d4ed8}
+.btn-sm{padding:6px 11px;font-size:.78rem}
+.btn-light{background:#e2e8f0;color:var(--text)}.btn-light:hover{background:var(--slate)}
+.btn-acc{background:var(--hijau);color:#fff}.btn-tolak{background:var(--merah);color:#fff}.btn-tiba{background:var(--rose-d);color:#fff}
+.btn-map{background:var(--blush);color:var(--primary)}
+.rs-list{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow-y:auto;padding:8px 4px 0 0}
+.rs{border:2px solid var(--border);border-radius:11px;padding:12px;cursor:pointer;transition:.15s;position:relative}
+.rs:hover{border-color:var(--primary-2);background:#f8fafc}
+.rs.active{border-color:var(--primary-2);background:#eff6ff}
+.rs.bad{opacity:.72}
+.rs-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.rs-n{font-weight:700;color:var(--primary)}
+.dist{font-size:.78rem;background:#e2e8f0;padding:2px 9px;border-radius:999px;font-weight:700;white-space:nowrap}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.badge{padding:3px 9px;border-radius:6px;font-size:.74rem;font-weight:700;display:inline-block}
+.b-ok{background:#dcfce7;color:#166534}.b-bad{background:#fee2e2;color:#991b1b}.b-warn{background:#fef3c7;color:#92400e}.b-info{background:var(--blush);color:var(--primary)}.b-gray{background:#e2e8f0;color:#475569}
+.rs-foot{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--muted);gap:8px;flex-wrap:wrap}
+.rs-foot a{color:var(--rose-d);font-weight:600}
+.reco{position:absolute;top:-9px;right:12px;background:var(--hijau);color:#fff;font-size:.68rem;font-weight:800;padding:2px 9px;border-radius:999px}
+.reco.call{background:var(--kuning)}
+.flash{animation:flash 1.4s}
+@keyframes flash{0%{background:#fef9c3}100%{background:transparent}}
+.srcline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .fc{width:auto;padding:7px 10px;font-size:.85rem}
+.rj{border:1px solid var(--border);border-left:7px solid var(--primary-2);border-radius:10px;padding:14px;margin-bottom:12px;background:#fff}
+.rj-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rj-t{font-weight:700;font-size:1.02rem}.rj-id{font-size:.72rem;color:var(--muted);font-weight:600}
+.rj-d{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.86rem;color:#475569}
+.rj-d .full{grid-column:span 2}
+@media(max-width:600px){.rj-d{grid-template-columns:1fr}.rj-d .full{grid-column:span 1}}
+.rj-a{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-style:italic}
+.timeline{display:flex;gap:6px;margin:10px 0 2px;font-size:.7rem;font-weight:700}
+.timeline span{flex:1;text-align:center;padding:4px 2px;border-radius:5px;background:#e2e8f0;color:#7c6b70}
+.timeline span.done{background:#dcfce7;color:#166534}.timeline span.fail{background:#fee2e2;color:#991b1b}
+.two{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+.box{border:1px solid var(--border);border-radius:11px;padding:16px}
+.box h4{color:var(--primary);margin-bottom:8px}
+code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
+.toasts{position:fixed;right:16px;bottom:50px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{background:#0f172a;color:#fff;padding:11px 16px;border-radius:10px;font-size:.87rem;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:in .25s;max-width:340px}
+.toast.ok{border-left:5px solid var(--hijau)}.toast.err{border-left:5px solid var(--merah)}.toast.info{border-left:5px solid var(--accent)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.note{font-size:.75rem;color:var(--muted);margin-top:10px}
+.warnbox{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 12px;font-size:.82rem;margin-bottom:10px}
+.capnow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#f8fafc;border:1px dashed var(--slate);border-radius:10px;font-size:.85rem}
+ 
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a,#0369a1);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;overflow:auto}
+.login-card{background:#fff;border-radius:18px;max-width:450px;width:100%;padding:28px 26px;box-shadow:0 20px 50px rgba(0,0,0,.35);margin:auto}
+.login-card .brand{text-align:center;margin-bottom:6px}
+.login-card .brand-logo{display:block;margin:2px auto 0;width:min(240px,72%);height:auto;color:var(--primary)}
+.login-card .brand-name{font-family:'GrozenLocal','Anybody','Plus Jakarta Sans',sans-serif;font-stretch:150%;font-variation-settings:'wdth' 150;color:var(--primary);font-size:2.7rem;font-weight:800;letter-spacing:.01em;line-height:1.1}
+.login-card .brand-full{font-family:'GrozenLocal','Anybody','Plus Jakarta Sans',sans-serif;font-stretch:150%;font-variation-settings:'wdth' 150;color:var(--primary);font-size:.72rem;font-weight:800;line-height:1.5;letter-spacing:.06em;text-transform:uppercase;margin-top:8px}
+.login-card .sub{font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;text-align:center}
+.login-card .sub{color:var(--muted);font-size:.86rem;margin-top:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e2e8f0;padding:5px;border-radius:12px;margin:16px 0}
+.tabbtn{padding:10px 6px;border:none;border-radius:9px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted);font-size:.88rem}
+.tabbtn.on{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.sub-tabs{display:flex;gap:14px;margin-bottom:14px;font-size:.85rem}
+.sub-tabs a{color:var(--muted);font-weight:600;cursor:pointer;padding-bottom:3px;border-bottom:2px solid transparent}
+.sub-tabs a.on{color:var(--rose-d);border-bottom-color:var(--primary-2)}
+.errmsg{color:#b91c1c;background:#fee2e2;border-radius:8px;padding:8px 11px;font-size:.82rem;margin-bottom:10px}
+.pw{position:relative}.pw .fc{padding-right:64px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:#e2e8f0;border-radius:6px;padding:4px 9px;font-size:.72rem;font-weight:700;cursor:pointer}
+ 
+ 
+/* COMBO RS */
+.combo{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;background:#fff;border:1px solid var(--slate);border-radius:10px;max-height:270px;overflow-y:auto;box-shadow:0 10px 24px rgba(30,58,138,.22)}
+.opt{padding:8px 12px;cursor:pointer;font-size:.88rem;border-bottom:1px solid #f1f5f9}
+.opt:last-child{border-bottom:none}.opt:hover{background:#eff6ff}
+.opt small{display:block;color:var(--muted);font-size:.74rem}
+.opt.taken{opacity:.5}.opt-empty{padding:12px;color:var(--muted);font-size:.84rem;font-style:italic}
+.combo-stat{font-size:.74rem;color:var(--muted);margin-top:4px}
+ 
+/* CEKLIS KONDISI */
+.cek{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#fafcff}
+.cek h5{font-size:.88rem;color:var(--primary);margin-bottom:6px}
+.cek label.o{display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:.9rem;cursor:pointer;font-weight:500}
+.cek input[type=radio],.cek input[type=checkbox]{margin-top:4px;accent-color:var(--primary-2);flex:none}
+.cek .sub{margin:2px 0 6px 26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{padding:3px 9px;border-radius:6px;font-size:.74rem;font-weight:700;background:#e2e8f0;color:#475569}
+.chip.r{background:#fee2e2;color:#991b1b}.chip.y{background:#fef3c7;color:#92400e}.chip.g{background:#dcfce7;color:#166534}
+ 
+/* PENGINGAT MINGGUAN */
+.remind{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.9rem;border:1px solid}
+.remind.due{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.remind.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.remind b{font-weight:800}.remind .txt{flex:1;min-width:220px}
+.remind .btn{padding:7px 13px}
+ 
+.note a{color:var(--primary-2);font-weight:600;cursor:pointer}
+ 
+/* BANTUAN & MASUKAN */
+.fab{position:fixed;right:12px;bottom:12px;z-index:300;display:flex;align-items:center;gap:6px;border:none;border-radius:6px;background:#3b3b3b;color:#fff;font-weight:500;font-size:.72rem;padding:4px 10px 4px 5px;cursor:pointer;opacity:.92;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:.15s}
+.fab:hover{background:#2a2a2a;opacity:1}
+.fab .qi{width:18px;height:18px;border-radius:50%;background:#fff;color:#3b3b3b;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.7rem;flex:none}
+.hpanel{position:fixed;right:12px;bottom:44px;z-index:300;width:min(320px,calc(100vw - 24px));max-height:min(440px,calc(100vh - 70px));font-size:.9em;display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.3);overflow:hidden}
+.hp-head{background:linear-gradient(135deg,#1e3a8a,#0369a1);color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:center}
+.hp-head b{font-size:.85rem}.hp-head button{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:1rem}
+.hp-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border)}
+.hp-tabs button{border:none;background:#f8fafc;padding:7px;font-weight:700;font-size:.78rem;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+.hp-tabs button.on{background:#fff;color:var(--primary);border-bottom-color:var(--primary-2)}
+.hp-body{padding:10px 12px;overflow-y:auto}
+.hp-body details{border:1px solid var(--border);border-radius:9px;margin-bottom:8px;background:#fff}
+.hp-body summary{padding:9px 12px;font-weight:600;font-size:.86rem;cursor:pointer;color:var(--primary)}
+.hp-body details[open] summary{border-bottom:1px solid var(--border)}
+.hp-body details div{padding:9px 12px;font-size:.84rem;color:#475569}
+.hp-body details ol,.hp-body details ul{margin-left:18px}
+.hp-sos{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:9px;padding:9px 12px;font-size:.82rem;margin-bottom:10px}
+ 
+.ask{display:flex;gap:6px;margin-bottom:10px}.ask .fc{flex:1}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sug button{border:1px solid var(--border);background:#f8fafc;border-radius:999px;padding:4px 10px;font-size:.76rem;cursor:pointer;color:var(--primary);font-weight:600}
+.sug button:hover{background:#eff6ff}
+</style>
+</head>
+<body>
+ 
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="-6 0 237 72" role="img" aria-label="ALINE" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt">
+          <path d="M0 65 L17 22"/><path d="M23 15 L40 65"/><path d="M10 47 H30"/>
+          <path d="M60 15 V46"/><path d="M60 52 V65 H90"/>
+          <path d="M110 24 V65"/>
+          <path d="M130 65 V15 L153 44"/><path d="M159 51 L170 65 V15"/>
+          <path d="M225 15 H218"/><path d="M212 15 H190 V65 H225"/><path d="M190 40 H216"/>
+        </g>
+        <circle cx="110" cy="8" r="4.5" fill="#e07a3f"/>
+      </svg>
+      <div class="brand-full">Ambulance and Local Information Network for Emergency</div>
+    </div>
+    <p class="sub">Silakan masuk sesuai peran Anda.</p>
+    <div class="tabs">
+      <button class="tabbtn on" id="tabMasy" type="button">
+        Petugas Lapangan</button>
+      <button class="tabbtn" id="tabRS" type="button">Pihak Rumah Sakit</button>
+    </div>
+ 
+    <!-- Petugas Lapangan (tanpa sandi) -->
+    <div id="boxMasy">
+      <form id="formPLogin">
+        <div class="fg"><label>Nama Anda / Tim</label>
+          <input type="text" id="lgPNama" class="fc" placeholder="Contoh: Budi / Tim Evakuasi 2" autocomplete="off" maxlength="60" required></div>
+        <button class="btn btn-primary" type="submit">MASUK</button>
+        <p class="note">Tanpa sandi. Nama ini dipakai untuk memisahkan riwayat rujukan Anda, jadi gunakan nama yang sama setiap kali masuk.</p>
+      </form>
+    </div>
+ 
+    <!-- Rumah Sakit -->
+    <div id="boxRS" hidden>
+      <div class="sub-tabs"><a id="stMasuk" class="on">Masuk</a><a id="stDaftar">Daftar akun RS baru</a><a id="stReset">Lupa sandi</a></div>
+      <div class="errmsg" id="rsErr" hidden></div>
+ 
+      <form id="formRSLogin">
+        <div class="fg"><label>Nama Rumah Sakit</label>
+          <input type="text" id="lgNama" class="fc" list="dlAkun" placeholder="Ketik nama rumah sakit Anda" autocomplete="off" required></div>
+        <div class="fg"><label>Kata Sandi</label>
+          <div class="pw"><input type="password" id="lgPass" class="fc" required autocomplete="current-password"><button type="button" data-eye="lgPass">Lihat</button></div></div>
+        <button class="btn btn-primary" type="submit">MASUK</button>
+      </form>
+ 
+      <form id="formRSReset" hidden>
+        <p class="hint">Lupa sandi? Atur ulang dengan kode pendaftaran RS, atau hapus akun lalu daftar ulang.</p>
+        <div class="fg"><label>Nama Rumah Sakit</label>
+          <input type="text" id="rsNama2" class="fc" list="dlAkun" placeholder="Nama RS yang sudah terdaftar" autocomplete="off" required></div>
+        <div class="fg"><label>Kode Pendaftaran RS</label>
+          <input type="text" id="rsKode2" class="fc" placeholder="Diberikan oleh posko / admin" autocomplete="off" required></div>
+        <div class="fg"><label>Sandi Baru (min. 6)</label>
+          <div class="pw"><input type="password" id="rsPass3" class="fc" minlength="6" autocomplete="new-password"><button type="button" data-eye="rsPass3">Lihat</button></div></div>
+        <button class="btn btn-primary" type="submit">Atur Ulang Sandi</button>
+        <button class="btn btn-light" type="button" id="btnHapusAkun" style="width:100%;margin-top:8px">Hapus akun RS ini</button>
+      </form>
+ 
+      <form id="formRSDaftar" hidden>
+        <div class="fg"><label>Nama Rumah Sakit</label>
+          <div class="combo"><input type="text" id="rgNama" class="fc" placeholder="Cari nama / kota rumah sakit…" autocomplete="off" required>
+            <div class="combo-list" id="rgList" hidden></div></div>
+          <div class="combo-stat" id="rgStat"></div></div>
+        <div class="fg"><label>Email Gmail petugas RS (untuk pengingat mingguan)</label>
+          <input type="email" id="rgEmail" class="fc" placeholder="contoh: igd.rsud@gmail.com" autocomplete="off" required></div>
+        <div class="row2">
+          <div class="fg"><label>Kata Sandi (min. 6)</label>
+            <div class="pw"><input type="password" id="rgPass" class="fc" minlength="6" required autocomplete="new-password"><button type="button" data-eye="rgPass">Lihat</button></div></div>
+          <div class="fg"><label>Ulangi Sandi</label>
+            <input type="password" id="rgPass2" class="fc" minlength="6" required autocomplete="new-password"></div>
+        </div>
+        <div class="fg"><label>Kode Pendaftaran RS</label>
+          <input type="text" id="rgKode" class="fc" placeholder="Diberikan oleh posko / admin" autocomplete="off" required></div>
+        <button class="btn btn-primary" type="submit">Daftarkan & Masuk</button>
+        <p class="note">Satu nama rumah sakit = satu akun. Rujukan hanya akan masuk ke RS dengan nama yang sama persis seperti di daftar RS.</p>
+      </form>
+    </div>
+    <p id="cloudNote" class="note" style="text-align:center;margin-top:14px"></p>
+    <datalist id="dlAkun"></datalist>
+  </div>
+</div>
+ 
+<!-- ================= APLIKASI ================= -->
+<div id="app" hidden>
+<header>
+  <div class="head-inner">
+    <div class="head-left">
+      <h1 id="hTitle"><svg class="hdr-logo" viewBox="-6 0 237 72" role="img" aria-label="ALINE" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt">
+          <path d="M0 65 L17 22"/><path d="M23 15 L40 65"/><path d="M10 47 H30"/>
+          <path d="M60 15 V46"/><path d="M60 52 V65 H90"/>
+          <path d="M110 24 V65"/>
+          <path d="M130 65 V15 L153 44"/><path d="M159 51 L170 65 V15"/>
+          <path d="M225 15 H218"/><path d="M212 15 H190 V65 H225"/><path d="M190 40 H216"/>
+        </g>
+        <circle cx="110" cy="8" r="4.5" fill="#e07a3f"/>
+      </svg></h1>
+      <p id="hSub">Ambulance and Local Information Network for Emergency</p>
+      <div class="head-tools">
+        <div class="who"><span id="whoText"></span><button id="btnKeluar" type="button">Keluar</button></div>
+        <div class="live"><span class="dot" id="liveDot"></span><span id="liveText">LIVE</span></div>
+      </div>
+    </div>
+    <div class="clock"><span id="clock">--:--:--</span><small id="dateText"></small></div>
+  </div>
+</header>
+ 
+<div class="wrap">
+ 
+<!-- ======== HALAMAN MASYARAKAT ======== -->
+<div id="viewMasy" hidden>
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Input Data Pasien & Triase</div>
+      <form id="formPasien">
+        <div class="fg"><label>Nama Pasien / Identitas Sementara</label>
+          <input type="text" id="namaPasien" class="fc" placeholder="Contoh: Mr. X / Budi Santoso" required></div>
+        <div class="row3">
+          <div class="fg"><label>Usia (tahun)</label><input type="number" id="usiaPasien" class="fc" min="0" max="120" placeholder="35" required></div>
+          <div class="fg"><label>Jenis Kelamin</label>
+            <select id="jkPasien" class="fc" required><option value="">-- Pilih --</option><option>Laki-laki</option><option>Perempuan</option></select></div>
+          <div class="fg"><label>Golongan Darah</label>
+            <select id="golPasien" class="fc" required><option value="">-- Pilih --</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option><option>Belum diketahui</option></select></div>
+        </div>
+        <div class="fg"><label>Ciri-Ciri Fisik Pasien</label>
+          <textarea id="ciriPasien" class="fc" rows="2" placeholder="Baju merah, celana jeans, tahi lalat di pipi kanan, TB ~170cm..." required></textarea></div>
+        <div class="fg"><label>Kondisi Medis / Keluhan Utama</label>
+          <textarea id="kondisiPasien" class="fc" rows="2" placeholder="Pendarahan di kepala, patah tulang kaki kanan..." required></textarea></div>
+        <div class="fg"><label>Ceklis Kondisi Pasien (sesuai arahan tenaga medis)</label>
+          <div class="cek"><h5>1. Kesadaran</h5><label class="o"><input type="radio" name="cekSadar" value="Sadar dan mampu merespon" required> Sadar dan mampu merespon</label><label class="o"><input type="radio" name="cekSadar" value="Sadar, tetapi bingung / linglung" required> Sadar, tetapi bingung / linglung</label><label class="o"><input type="radio" name="cekSadar" value="Tidak sadarkan diri" required> Tidak sadarkan diri</label></div>
+          <div class="cek"><h5>2. Pernapasan</h5><label class="o"><input type="radio" name="cekNapas" value="Lancar" required> Lancar</label><label class="o"><input type="radio" name="cekNapas" value="Sesak" required> Sesak</label><label class="o"><input type="radio" name="cekNapas" value="Tidak bernapas" required> Tidak bernapas</label></div>
+          <div class="cek"><h5>3. Nadi</h5><label class="o"><input type="radio" name="cekNadi" value="Masih berdenyut" required> Masih berdenyut</label><label class="o"><input type="radio" name="cekNadi" value="Nyaris hilang" required> Nyaris hilang</label><label class="o"><input type="radio" name="cekNadi" value="Tidak ada" required> Tidak ada</label></div>
+          <div class="cek"><h5>4. Luka <span style="font-weight:500;color:var(--muted)">(boleh pilih keduanya / kosongkan)</span></h5>
+            <label class="o"><input type="checkbox" id="lukaDalam"> Luka dalam</label>
+            <div class="sub" id="boxLukaDalam" hidden><input type="text" id="ketLukaDalam" class="fc" placeholder="Deskripsi, mis. lebam, nyeri perut, patah tulang tertutup…"></div>
+            <label class="o"><input type="checkbox" id="lukaLuar"> Luka luar</label>
+            <div class="sub" id="boxLukaLuar" hidden><input type="text" id="ketLukaLuar" class="fc" placeholder="Bagian mana yang luka, mis. kepala, lengan kanan, paha kiri…"></div>
+          </div></div>
+        <div class="fg"><label>Petugas Lapangan</label><input type="text" id="petugas" class="fc" placeholder="Nama / tim evakuasi"></div>
+        <div class="fg"><label>Kategori Triase Medis</label>
+          <div class="triase">
+            <div class="tb merah sel" data-t="Merah">MERAH<small>Gawat</small></div>
+            <div class="tb kuning" data-t="Kuning">KUNING<small>Sedang</small></div>
+            <div class="tb hijau" data-t="Hijau">HIJAU<small>Ringan</small></div>
+            <div class="tb hitam" data-t="Hitam">HITAM<small>Meninggal</small></div>
+          </div></div>
+        <div class="fg"><label>Rumah Sakit Tujuan</label>
+          <input type="text" id="selectedRSName" class="fc" placeholder="Dipilih otomatis sesuai triase" readonly required>
+          <div class="combo-stat" id="selNote">Dipilih otomatis: RS terdekat dengan bed yang cocok untuk triase. Klik RS lain di daftar untuk menggantinya.</div></div>
+        <button type="submit" class="btn btn-primary" id="btnKirimRJK">Kirim Rujukan &amp; Lokasi ke Rumah Sakit</button>
+      </form>
+    </div>
+ 
+    <div class="card">
+      <div class="card-title">
+        <span>Rumah Sakit Terdekat</span>
+        <div class="toolbar">
+          <select id="radius" class="fc"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option><option value="40">40 km</option></select>
+          <button class="btn btn-sm btn-light" id="btnGPS" type="button">Lokasi saya</button>
+          <button class="btn btn-sm btn-light" id="btnRefresh" type="button">Muat ulang</button>
+        </div>
+      </div>
+      <div class="srcline" id="srcLine"></div>
+      <div id="warnDemo"></div>
+      <div class="rs-list" id="rsContainer"></div>
+      <p class="note">Nama, lokasi, dan telepon RS dari OpenStreetMap. Jumlah bed hanya tampil jika RS sudah melapor. Selalu konfirmasi lewat telepon untuk kasus gawat.</p>
+    </div>
+ 
+    <div class="card full">
+      <div class="card-title"><span>Riwayat Rujukan — <span id="histNama"></span></span>
+        <button class="btn btn-sm btn-light" id="btnHapusTiba" type="button">Hapus yang sudah tiba di RS</button></div>
+      <p class="hint">Status diperbarui saat pihak rumah sakit menekan ACC / Tolak / Pasien Tiba.</p>
+      <div id="myRujukan"></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ======== HALAMAN RUMAH SAKIT ======== -->
+<div id="viewRS" hidden>
+  <div id="remindBox"></div>
+  <div class="card" id="rsLokCard" style="margin-bottom:14px">
+    <div class="card-title"><span>Lokasi Rumah Sakit Anda</span>
+      <div class="toolbar"><button class="btn btn-sm btn-primary" id="btnRsLok" type="button">Kunci lokasi RS sekarang</button></div></div>
+    <div id="rsLokStatus" class="hint" style="margin:0"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="grid">
+    <div class="card full">
+      <div class="card-title">
+        <span>Rujukan Masuk — <span id="rsNamaJudul"></span></span>
+        <div class="toolbar">
+          <input type="search" id="cari" class="fc" placeholder="Cari nama / ciri / kondisi">
+          <select id="fTriase" class="fc"><option value="">Semua triase</option><option>Merah</option><option>Kuning</option><option>Hijau</option><option>Hitam</option></select>
+          <select id="fStatus" class="fc"><option value="">Semua status</option><option>Menunggu</option><option>Diterima</option><option>Tiba</option><option>Ditolak</option></select>
+          <button class="btn btn-sm btn-light" id="btnCSV" type="button">Ekspor CSV</button>
+          <button class="btn btn-sm btn-light" id="btnHapus" type="button">Hapus rujukan RS ini</button>
+        </div>
+      </div>
+      <p class="hint">Hanya rujukan yang ditujukan ke rumah sakit Anda yang tampil. ACC pasien Merah/Kuning mengurangi bed UGD otomatis bila kapasitas sudah dilaporkan.</p>
+      <div id="rujukanContainer"></div>
+    </div>
+ 
+    <div class="card full">
+      <div class="card-title">Kapasitas Rumah Sakit Anda</div>
+      <div class="capnow" id="capNow"></div>
+      <div class="two">
+        <div class="box">
+          <h4>A. Perbarui kapasitas</h4>
+          <p class="hint">Isi kondisi terbaru. Data ini yang dilihat petugas lapangan saat memilih RS tujuan.</p>
+          <form id="formLap">
+            <div class="row3">
+              <div class="fg"><label>Bed UGD kosong</label><input type="number" id="lapUGD" class="fc" min="0" required></div>
+              <div class="fg"><label>Bed ICU kosong</label><input type="number" id="lapICU" class="fc" min="0" required></div>
+              <div class="fg"><label>Dokter bedah</label><select id="lapBedah" class="fc"><option value="1">Tersedia</option><option value="0">Tidak</option></select></div>
+            </div>
+            <div class="fg"><label>Dilaporkan oleh</label><input type="text" id="lapBy" class="fc" placeholder="Mis. dr. Andi, IGD"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-acc" type="submit">Simpan laporan</button><button type="button" class="btn btn-light" id="btnLapDel">Hapus laporan</button></div>
+          </form>
+        </div>
+      </div>
+      <p class="note">Kapasitas yang dilaporkan lebih dari 6 jam ditandai "usang".</p>
+    </div>
+  </div>
+</div>
+ 
+</div>
+</div>
+ 
+<button class="fab" id="fabHelp" type="button" aria-haspopup="dialog"><span class="qi">?</span>Help and Feedback</button>
+<div class="hpanel" id="helpPanel" role="dialog" aria-label="Bantuan dan masukan" hidden>
+  <div class="hp-head"><b>Help and Feedback</b><button type="button" id="hpClose" aria-label="Tutup">&times;</button></div>
+  <div class="hp-tabs"><button type="button" id="hpTabHelp" class="on">Bantuan</button><button type="button" id="hpTabAsk">Tanya</button><button type="button" id="hpTabFb">Masukan</button></div>
+  <div class="hp-body" id="hpHelp"></div>
+  <div class="hp-body" id="hpAsk" hidden>
+    <p class="hint">Ketik kesulitan Anda, kami carikan jawabannya.</p>
+    <form class="ask" id="formAsk"><input type="text" id="askQ" class="fc" placeholder="Mis. lupa sandi, RS tidak muncul…" autocomplete="off"><button class="btn btn-tiba" type="submit">Cari</button></form>
+    <div class="sug" id="askSug"></div>
+    <div id="askRes"></div>
+  </div>
+  <div class="hp-body" id="hpFb" hidden>
+    <form id="formFb">
+      <div class="fg"><label>Jenis masukan</label>
+        <select id="fbJenis" class="fc"><option>Saran fitur</option><option>Laporkan masalah / bug</option><option>Pertanyaan</option><option>Lainnya</option></select></div>
+      <div class="fg"><label>Pesan</label><textarea id="fbPesan" class="fc" rows="4" maxlength="1000" placeholder="Ceritakan masalah atau saran Anda…" required></textarea></div>
+      <div class="row2">
+        <div class="fg"><label>Penilaian</label><select id="fbRating" class="fc"><option value="">-</option><option value="5">5 - Sangat baik</option><option value="4">4 - Baik</option><option value="3">3 - Cukup</option><option value="2">2 - Kurang</option><option value="1">1 - Buruk</option></select></div>
+        <div class="fg"><label>Kontak (opsional)</label><input type="text" id="fbKontak" class="fc" placeholder="Email / WA" maxlength="80"></div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="margin-top:0">Kirim Masukan</button>
+      <p class="note" id="fbNote"></p>
+    </form>
+    <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+    <p class="note" style="margin:0"><a id="btnInbox">Pengelola: lihat masukan masuk</a></p>
+    <div id="inbox"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+ 
+<script>
+/* ============ KONFIG & STATE ============ */
+const KODE_DAFTAR_RS = 'ALINE-RS-2026';
+const FIREBASE_URL = 'https://aline-26899-default-rtdb.asia-southeast1.firebasedatabase.app';                 // <-- tempel URL Realtime Database Firebase, mis. https://aline-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app (kosong = mode lokal, data hanya di perangkat ini)
+const SCRIPT_URL = '';                   // <-- tempel URL Web App Google Apps Script (lihat Code.gs); kosong = email nonaktif
+const FEEDBACK_EMAIL = 'josuasiregar031@gmail.com';               // opsional: email tujuan masukan bila SCRIPT_URL kosong (membuka aplikasi email)
+const SCRIPT_TOKEN = 'GANTI-DENGAN-TOKEN-RAHASIA'; // harus sama dengan TOKEN di Code.gs   // <-- GANTI kode ini sebelum dipakai
+const LS = { hosp:'triase_hosp_v3', lap:'triase_lap_v3', rjk:'triase_rujukan_v4', cfg:'triase_cfg_v3', acc:'triase_akun_v1', pet:'triase_petugas_v1', rloc:'triase_rsloc_v1', dev:'triase_dev_v1' };
+const SS = 'triase_sesi_v1';
+const DEFAULT_POS = { lat:-7.4243, lng:109.2303, src:'default' }; // Purwokerto
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+// Tanya semua server peta sekaligus, ambil yang menjawab paling dulu; tiap server dibatasi waktu (tidak menggantung)
+async function overpass(q,ms,extra){
+  const ctrls=ENDPOINTS.map(()=>new AbortController());
+  const tasks=ENDPOINTS.map((url,i)=>(async()=>{
+    const t=setTimeout(()=>ctrls[i].abort(),ms);
+    try{
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctrls[i].signal});
+      if(!res.ok) throw new Error(res.status);
+      const j=await res.json(); if(!j||!Array.isArray(j.elements)) throw new Error('format');
+      return j;
+    } finally { clearTimeout(t); }
+  })());
+  const ex=(extra||[]).map(fn=>fn(ms));
+  const j=await Promise.any(tasks.concat(ex));
+  ctrls.forEach(c=>{ try{c.abort();}catch(e){} });
+  return j;
+}
+// Sumber cadangan: pencarian Nominatim (OpenStreetMap), hasilnya diubah ke bentuk yang sama dengan Overpass
+function nominatimTask(lat,lng,rad){
+  return ms=>(async()=>{
+    const dLa=rad/111, dLo=rad/(111*Math.max(.2,Math.cos(lat*Math.PI/180)));
+    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&accept-language=id&q='+encodeURIComponent('hospital')+
+      '&viewbox='+[lng-dLo,lat+dLa,lng+dLo,lat-dLa].join(',');
+    const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
+    try{
+      const res=await fetch(url,{signal:c.signal}); if(!res.ok) throw new Error('nominatim '+res.status);
+      const arr=await res.json(); if(!Array.isArray(arr)) throw new Error('format');
+      const els=arr.filter(r=>r.type==='hospital'||r.addresstype==='hospital'||/hospital/i.test(r.type||'')).map(r=>({
+        type:r.osm_type||'node', id:r.osm_id, lat:+r.lat, lon:+r.lon,
+        tags:{name:r.name||String(r.display_name||'').split(',')[0],amenity:'hospital'} }));
+      return {elements:els};
+    } finally { clearTimeout(t); }
+  })();
+}
+function alasan(e){
+  const arr=(e&&e.errors)||[e];
+  return [...new Set(arr.map(x=>!x?'?':x.name==='AbortError'?'waktu habis':(x.name==='TypeError'?'diblokir/jaringan':(x.message||x.name))))].join(', ');
+}
+const STALE_MS = 6*3600*1000, CACHE_MS = 30*60*1000;
+ 
+const DEMO = [
+  { id:'demo-1', nama:'RS Contoh A (DEMO)', lat:-7.4098, lng:109.2597, phone:'', emergency:true, demo:true },
+  { id:'demo-2', nama:'RS Contoh B (DEMO)', lat:-7.4350, lng:109.2450, phone:'', emergency:true, demo:true },
+  { id:'demo-3', nama:'RS Contoh C (DEMO)', lat:-7.4620, lng:109.2100, phone:'', emergency:false, demo:true }
+];
+const DEMO_LAP = {
+  'demo-1':{ugd:5,icu:2,bedah:true,ts:Date.now(),by:'Contoh data',src:'demo'},
+  'demo-2':{ugd:2,icu:0,bedah:true,ts:Date.now(),by:'Contoh data',src:'demo'},
+  'demo-3':{ugd:0,icu:0,bedah:false,ts:Date.now(),by:'Contoh data',src:'demo'}
+};
+ 
+const state = { hosp:[], hospTs:0, hospSrc:'', hospPos:null, hospRadius:0, lap:{}, rujukan:[], triase:'Merah',
+  selected:null, manual:false, pos:{...DEFAULT_POS}, radius:10, cfg:{sheet:''}, loading:false, flash:new Set(), sheetTs:0,
+  acc:[], pet:[], rloc:{}, session:null, dev:'' };
+ 
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } };
+const jset=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} if(window.cloudHook) window.cloudHook(k,v); };
+const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const isRS = () => state.session && state.session.role==='rs';
+const isMasy = () => state.session && state.session.role==='masy';
+ 
+function haversine(a,b,c,d){
+  const R=6371,r=x=>x*Math.PI/180,dLa=r(c-a),dLo=r(d-b);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function ago(ts){ const s=Math.max(0,Math.floor((Date.now()-ts)/1000)); if(s<5)return'baru saja'; if(s<60)return s+' detik lalu'; const m=Math.floor(s/60); if(m<60)return m+' mnt lalu'; const h=Math.floor(m/60); return h<48?h+' jam lalu':Math.floor(h/24)+' hari lalu'; }
+function dur(ts){ const s=Math.max(0,Math.floor((Date.now()-ts)/1000)),m=Math.floor(s/60); return m>0?`${m} mnt ${s%60} dtk`:`${s} dtk`; }
+function jam(ts){ return new Date(ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':'); }
+function toast(msg,type='info'){ const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg; $('toasts').appendChild(t); setTimeout(()=>t.remove(),4500); }
+function cleanTel(p){ return String(p||'').split(/[;,\/]/)[0].replace(/[^0-9+]/g,''); }
+const TCOLOR={Merah:'var(--merah)',Kuning:'var(--kuning)',Hijau:'var(--hijau)',Hitam:'var(--hitam)'};
+ 
+/* ============ AKUN & SESI ============ */
+async function sha(s){
+  try{ if(window.crypto&&crypto.subtle){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); } }catch(e){}
+  let h=5381; for(const c of s) h=((h<<5)+h+c.charCodeAt(0))>>>0; return 'f'+h.toString(16);
+}
+function myAcc(){ return isRS() ? state.acc.find(a=>a.key===state.session.key) : null; }
+function myId(){ const a=myAcc(); return a ? a.rsId : null; }
+function isMine(r){ const a=myAcc(); return !!a && (r.rsId===a.rsId || norm(r.rsNama)===a.key); }
+function saveSession(){ try{ sessionStorage.setItem(SS,JSON.stringify(state.session)); }catch(e){} }
+ 
+function loginErr(msg){ const e=$('rsErr'); if(!msg){ e.hidden=true; return; } e.textContent=msg; e.hidden=false; }
+function setTab(t){
+  $('tabMasy').classList.toggle('on',t==='masy'); $('tabRS').classList.toggle('on',t==='rs');
+  $('boxMasy').hidden=t!=='masy'; $('boxRS').hidden=t!=='rs'; loginErr('');
+}
+function setSub(s){
+  $('stMasuk').classList.toggle('on',s==='masuk'); $('stDaftar').classList.toggle('on',s==='daftar');
+  $('stReset').classList.toggle('on',s==='reset'); $('formRSLogin').hidden=s!=='masuk'; $('formRSDaftar').hidden=s!=='daftar'; $('formRSReset').hidden=s!=='reset'; loginErr('');
+}
+function renderDatalists(){
+  $('dlAkun').innerHTML=state.acc.map(a=>`<option value="${esc(a.nama)}">`).join('');
+}
+ 
+/* ===== Daftar SEMUA RS (se-Indonesia) untuk pendaftaran akun ===== */
+const ALL_KEY='triase_allrs_v1', ALL_TTL=7*864e5;
+state.allHosp=[]; state.allLoading=false; state.allErr=false;
+state.nomRes=[]; state.nomBusy=false; state.nomQ='';
+function allList(){
+  const base=state.allHosp.length?state.allHosp:state.hosp.filter(h=>!h.demo||state.hospSrc==='demo');
+  if(!state.nomRes.length) return base;
+  const seen=new Set(base.map(h=>norm(h.nama)));
+  return base.concat(state.nomRes.filter(h=>!seen.has(norm(h.nama))));
+}
+let nomTimer=null;
+async function jfetch(url,ms){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),ms);
+  try{ const r=await fetch(url,{signal:ctl.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(tm); }
+}
+async function cariPhoton(q){
+  const lat=state.pos.lat, lng=state.pos.lng;
+  const j=await jfetch('https://photon.komoot.io/api/?limit=15&osm_tag=amenity:hospital&lat='+lat+'&lon='+lng+'&q='+encodeURIComponent(q),9000);
+  return (j.features||[]).filter(f=>f.properties&&f.properties.name&&(f.properties.countrycode||'ID')==='ID').map(f=>{
+    const t=f.properties, c=f.geometry.coordinates;
+    return {id:'ph/'+(t.osm_type||'')+(t.osm_id||''),nama:t.name,lat:+c[1],lng:+c[0],phone:'',
+      kota:[t.district,t.city||t.county,t.state].filter(Boolean).join(', '),addr:t.street||''};
+  });
+}
+async function cariNominatim(q){
+  const j=await jfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=25&accept-language=id&q='+encodeURIComponent(q),12000);
+  return (j||[]).filter(x=>/hospital|clinic|doctors/.test(x.type||'')||/\b(rs|rsu|rsud|rsia|rsup|rumah sakit|hospital|klinik)\b/i.test(x.display_name||'')).map(x=>{
+    const parts=(x.display_name||'').split(',').map(t=>t.trim());
+    return {id:'nom/'+x.place_id,nama:x.name||parts[0],lat:+x.lat,lng:+x.lon,phone:'',kota:parts.slice(1,4).join(', '),addr:''};
+  });
+}
+function cariNama(){
+  clearTimeout(nomTimer);
+  const q=$('rgNama').value.trim();
+  if(q.length<2){ state.nomRes=[]; state.nomBusy=false; return; }
+  nomTimer=setTimeout(async()=>{
+    state.nomBusy=true; state.nomQ=q; renderCombo();
+    let res=[];
+    try{ res=await cariPhoton(q); }catch(e){}
+    if(!res.length && q.length>=3){ try{ res=await cariNominatim(q); }catch(e){} }
+    if($('rgNama').value.trim()!==q) return;
+    state.nomRes=res; state.nomBusy=false; renderCombo();
+  },250);
+}
+async function loadAllHosp(force){
+  if(state.allLoading) return;
+  const c=jget(ALL_KEY,null), okc=c&&Array.isArray(c.l)&&c.l.length;
+  if(okc&&!state.allHosp.length){ state.allHosp=c.l; applyRsLoc(); }
+  if(!force&&okc&&Date.now()-c.ts<ALL_TTL){ state.allErr=false; renderCombo(); return; }
+  state.allLoading=true; state.allErr=false; renderCombo();
+  const q='[out:json][timeout:120];area["ISO3166-1"="ID"][admin_level=2]->.a;nwr["amenity"="hospital"]["name"](area.a);out center tags;';
+  try{
+    const j=await overpass(q,70000), seen=new Set(), list=[];
+    (j.elements||[]).forEach(el=>{
+      const t=el.tags||{}, la=el.lat??el.center?.lat, lo=el.lon??el.center?.lon, id=el.type+'/'+el.id;
+      if(!t.name||la==null||lo==null||seen.has(id)) return; seen.add(id);
+      list.push({id,nama:t.name,lat:la,lng:lo,phone:t.phone||t['contact:phone']||'',
+        kota:t['addr:city']||t['addr:subdistrict']||t['addr:county']||t['addr:province']||'',addr:t['addr:street']||''});
+    });
+    if(!list.length) throw new Error('kosong');
+    list.sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+    state.allHosp=list; jset(ALL_KEY,{ts:Date.now(),l:list}); applyRsLoc();
+    state.allLoading=false; renderCombo(); return;
+  }catch(e){}
+  state.allLoading=false; state.allErr=!state.allHosp.length; renderCombo();
+}
+function comboMatches(){
+  const toks=$('rgNama').value.trim().split(/\s+/).map(norm).filter(Boolean);
+  let arr=allList().map(h=>({...h,_d:haversine(state.pos.lat,state.pos.lng,h.lat,h.lng),_k:norm(h.nama+' '+(h.kota||'')+' '+(h.addr||''))}));
+  if(toks.length){
+    arr=arr.filter(h=>toks.every(t=>h._k.includes(t)));
+    arr.sort((a,b)=>(norm(b.nama).startsWith(toks[0])-norm(a.nama).startsWith(toks[0]))||a._d-b._d);
+  } else arr.sort((a,b)=>a._d-b._d);
+  return arr;
+}
+function renderCombo(){
+  const total=allList().length;
+  $('rgStat').textContent = state.allLoading ? 'Memuat daftar semua RS se-Indonesia…'
+    : state.allErr ? 'Gagal memuat daftar lengkap (offline/diblokir). Ketik nama RS secara manual, atau buka tab ini lagi untuk mencoba ulang.'
+    : `${total.toLocaleString('id-ID')} rumah sakit tersedia — ketik nama atau kota untuk mencari.`;
+  const box=$('rgList'); if(box.hidden) return;
+  const m=comboMatches(), taken=new Set(state.acc.map(a=>a.key));
+  box.innerHTML = m.length ? m.slice(0,60).map(h=>{
+      const info=[h.addr,h.kota].filter(Boolean).join(', ')+(state.pos.src==='gps'?` · ${h._d.toFixed(1)} km`:'');
+      const tk=taken.has(norm(h.nama));
+      return `<div class="opt${tk?' taken':''}" data-id="${esc(h.id)}"><b>${esc(h.nama)}</b>${tk?' <span class="badge b-ok">sudah terdaftar</span>':''}<small>${esc(info||'—')}</small></div>`;
+    }).join('')+(m.length>60?`<div class="opt-empty">+${m.length-60} lainnya — persempit pencarian…</div>`:'')
+    : state.nomBusy||state.allLoading ? '<div class="opt-empty">Mencari rumah sakit…</div>'
+    : '<div class="opt-empty">RS tidak ditemukan di daftar. Coba ketik nama lengkap (misal: RSUD Margono Soekarjo), atau biarkan nama yang Anda ketik dan lanjutkan mendaftar secara manual.</div>';
+}
+$('rgNama').addEventListener('focus',()=>{ $('rgList').hidden=false; renderCombo(); loadAllHosp(false); });
+$('rgNama').addEventListener('input',()=>{ delete $('rgNama').dataset.id; $('rgList').hidden=false; renderCombo(); cariNama(); });
+$('rgList').addEventListener('mousedown',e=>{
+  const o=e.target.closest('.opt[data-id]'); if(!o) return; e.preventDefault();
+  const h=allList().find(x=>x.id===o.dataset.id); if(!h) return;
+  if(state.acc.some(a=>a.key===norm(h.nama))){ toast('RS ini sudah punya akun. Silakan masuk.','info'); return; }
+  $('rgNama').value=h.nama; $('rgNama').dataset.id=h.id; $('rgList').hidden=true;
+});
+document.addEventListener('click',e=>{ if(!e.target.closest('.combo')) $('rgList').hidden=true; });
+ 
+let fails=0, lockUntil=0;
+$('formPLogin').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nama=$('lgPNama').value.trim();
+  if(nama.length<2){ loginErr('Isi nama Anda / tim (minimal 2 karakter).'); return; }
+  state.session={role:'masy',key:norm(nama),nama}; saveSession();
+  $('lgPNama').value=''; enterApp();
+});
+$('formRSLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!cloudGate()) return;
+  if(Date.now()<lockUntil){ loginErr(`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((lockUntil-Date.now())/1000)} detik.`); return; }
+  const key=norm($('lgNama').value), acc=state.acc.find(a=>a.key===key);
+  const ok = acc && (await sha(acc.salt+$('lgPass').value))===acc.hash;
+  if(!ok){
+    fails++; if(fails>=5){ lockUntil=Date.now()+30000; fails=0; }
+    loginErr('Nama rumah sakit atau kata sandi salah.'); return;
+  }
+  fails=0; state.session={role:'rs',key:acc.key,nama:acc.nama}; saveSession();
+  $('lgPass').value=''; enterApp();
+});
+$('formRSDaftar').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!cloudGate()) return;
+  let nama=$('rgNama').value.trim(); const p1=$('rgPass').value, p2=$('rgPass2').value;
+  if(norm(nama).length<4) return loginErr('Nama rumah sakit terlalu pendek.');
+  if(p1.length<6) return loginErr('Kata sandi minimal 6 karakter.');
+  if(p1!==p2) return loginErr('Ulangi sandi tidak sama.');
+  const email=$('rgEmail').value.trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return loginErr('Email tidak valid.');
+  if($('rgKode').value.trim()!==KODE_DAFTAR_RS) return loginErr('Kode pendaftaran RS salah.');
+  const pick=$('rgNama').dataset.id; let h=pick?allList().find(x=>x.id===pick&&norm(x.nama)===norm(nama)):null;
+  if(!h) h=allList().find(x=>norm(x.nama)===norm(nama));
+  if(!h){
+    const loose=allList().find(x=>norm(x.nama).length>=6&&norm(nama).length>=6&&(norm(x.nama).includes(norm(nama))||norm(nama).includes(norm(x.nama))));
+    if(loose && confirm(`Maksud Anda "${loose.nama}"?\nOK = pakai nama itu (rujukan akan masuk). Batal = tetap pakai nama yang Anda ketik.`)) h=loose;
+  }
+  if(h) nama=h.nama;
+  const key=norm(nama);
+  if(state.acc.some(a=>a.key===key)) return loginErr('Rumah sakit ini sudah punya akun. Silakan masuk.');
+  const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  state.acc.push({nama,key,email,rsId:h?h.id:'custom-'+key,salt,hash:await sha(salt+p1)});
+  syncServer({action:'daftar',nama,email});
+  jset(LS.acc,state.acc);
+  state.session={role:'rs',key,nama}; saveSession();
+  ['rgPass','rgPass2','rgKode','rgNama','rgEmail'].forEach(i=>$(i).value=''); delete $('rgNama').dataset.id;
+  toast('Akun rumah sakit dibuat.','ok'); enterApp();
+});
+/* ===== SINKRON KE GOOGLE APPS SCRIPT (email Gmail) ===== */
+function syncServer(payload){
+  if(!SCRIPT_URL) return Promise.resolve(false);
+  return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({token:SCRIPT_TOKEN,...payload})}).then(()=>true).catch(()=>false);
+}
+function mailRow(){
+  if(!SCRIPT_URL) return '<p class="note">Pengingat email belum aktif (SCRIPT_URL di file masih kosong).</p>';
+  const a=myAcc();
+  return a&&a.email
+    ? `<p class="note">Pengingat mingguan dikirim ke <b>${esc(a.email)}</b> · <a id="btnMail">ubah email</a> · <a id="btnTes">kirim email tes</a></p>`
+    : '<p class="note">Belum ada email pengingat. <a id="btnMail">Tambah email</a></p>';
+}
+ 
+/* ===== PENGINGAT MINGGUAN UPDATE KAPASITAS ===== */
+const REMIND_MS=7*864e5, NOTIF_KEY='triase_notif_v1';
+function repTs(L){ return L?(L.rep||L.ts):0; }
+function renderRemind(){
+  const box=$('remindBox'); if(!box||!isRS()) return;
+  const L=state.lap[myId()], t=repTs(L), age=Date.now()-t, due=!L||age>=REMIND_MS;
+  const canNotif='Notification' in window, perm=canNotif?Notification.permission:'denied';
+  const btnN = canNotif&&perm==='default' ? '<button class="btn btn-light" type="button" id="btnNotif">Aktifkan notifikasi browser</button>' : '';
+  if(due){
+    const hari=L?Math.floor(age/864e5):0;
+    box.innerHTML=`<div class="remind due"><div class="txt"><b>Saatnya memperbarui data bed rumah sakit.</b> ${L?`Laporan terakhir ${hari} hari lalu (batas 7 hari).`:'Rumah sakit Anda belum pernah melapor kapasitas.'} Data yang usang membuat RS Anda kurang terpilih otomatis.</div><button class="btn btn-tolak" type="button" id="btnUpd">Perbarui sekarang</button>${btnN}</div>`;
+    maybeNotify();
+  } else {
+    const nxt=new Date(t+REMIND_MS).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+    box.innerHTML=`<div class="remind ok"><div class="txt">Data bed sudah diperbarui. Pengingat berikutnya: <b>${nxt}</b>.</div>${btnN}</div>`;
+  }
+  box.insertAdjacentHTML('beforeend',mailRow());
+  const bm=$('btnMail'); if(bm) bm.onclick=()=>{
+    const a=myAcc(), v=(prompt('Masukkan email Gmail petugas RS:',a.email||'')||'').trim(); if(!v) return;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toast('Email tidak valid.','err');
+    a.email=v; jset(LS.acc,state.acc); syncServer({action:'daftar',nama:a.nama,email:v}); toast('Email disimpan.','ok'); renderRemind();
+  };
+  const bt=$('btnTes'); if(bt) bt.onclick=async()=>{ await syncServer({action:'tes',nama:state.session.nama}); toast('Permintaan email tes dikirim. Cek kotak masuk (atau Spam) dalam beberapa detik.','info'); };
+  const u=$('btnUpd'); if(u) u.onclick=()=>{ $('formLap').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('lapUGD').focus(),400); };
+  const n=$('btnNotif'); if(n) n.onclick=async()=>{ try{ const r=await Notification.requestPermission(); toast(r==='granted'?'Notifikasi browser aktif.':'Izin notifikasi ditolak.',r==='granted'?'ok':'err'); }catch(e){} renderRemind(); };
+}
+function maybeNotify(){
+  if(!('Notification' in window)||Notification.permission!=='granted'||!isRS()) return;
+  const m=jget(NOTIF_KEY,{}), k=state.session.key;
+  if(Date.now()-(m[k]||0)<864e5) return;               // maks. 1 notifikasi per hari
+  try{ new Notification('Perbarui data bed rumah sakit',{body:`${state.session.nama}: data kapasitas sudah lebih dari 7 hari. Mohon perbarui sekarang.`}); m[k]=Date.now(); jset(NOTIF_KEY,m); }catch(e){}
+}
+setInterval(()=>{ if(isRS()) renderRemind(); },30*60*1000);
+ 
+function resetAkun(hapus){
+  const key=norm($('rsNama2').value), acc=state.acc.find(a=>a.key===key);
+  if($('rsKode2').value.trim()!==KODE_DAFTAR_RS) return loginErr('Kode pendaftaran RS salah.');
+  if(!acc) return loginErr('Akun dengan nama RS tersebut tidak ditemukan.');
+  return acc;
+}
+$('formRSReset').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!cloudGate()) return; const acc=resetAkun(); if(!acc) return;
+  const p=$('rsPass3').value; if(p.length<6) return loginErr('Sandi baru minimal 6 karakter.');
+  acc.salt=Math.random().toString(36).slice(2)+Date.now().toString(36); acc.hash=await sha(acc.salt+p);
+  jset(LS.acc,state.acc); $('formRSReset').reset(); setSub('masuk'); toast('Sandi diatur ulang. Silakan masuk.','ok');
+});
+$('btnHapusAkun').addEventListener('click',()=>{
+  const acc=resetAkun(); if(!acc) return;
+  if(!confirm(`Hapus akun "${acc.nama}"? Rujukan dan data kapasitas tidak ikut terhapus. RS bisa mendaftar ulang.`)) return;
+  state.acc=state.acc.filter(a=>a.key!==acc.key); jset(LS.acc,state.acc); renderDatalists();
+  $('formRSReset').reset(); setSub('daftar'); toast('Akun dihapus. Silakan daftar ulang.','ok');
+});
+document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{
+  const i=$(b.dataset.eye); i.type=i.type==='password'?'text':'password'; b.textContent=i.type==='password'?'Lihat':'Sembunyi';
+}));
+$('tabMasy').onclick=()=>setTab('masy'); $('tabRS').onclick=()=>setTab('rs');
+$('stMasuk').onclick=()=>setSub('masuk'); $('stReset').onclick=()=>setSub('reset'); $('stDaftar').onclick=()=>{ setSub('daftar'); loadAllHosp(state.allErr); };
+$('btnKeluar').addEventListener('click',()=>{
+  state.session=null; try{ sessionStorage.removeItem(SS); }catch(e){}
+  state.selected=null; $('app').hidden=true; $('loginScreen').hidden=false; renderDatalists();
+});
+ 
+function enterApp(){
+  $('loginScreen').hidden=true; $('app').hidden=false;
+  const rs=isRS();
+  $('viewRS').hidden=!rs; $('viewMasy').hidden=rs;
+  if(rs){
+    
+    $('whoText').textContent=''+state.session.nama;
+    $('rsNamaJudul').textContent=state.session.nama;
+  } else {
+    
+    $('whoText').textContent='Petugas — '+state.session.nama;
+    $('petugas').value=state.session.nama||'';
+  }
+  window.scrollTo(0,0); state.manual=false; autoPick(false); renderAll();
+  if(rs) setTimeout(autoKunciRS,800);
+}
+ 
+/* ============ DATA RS NYATA (OpenStreetMap / Overpass) ============ */
+async function fetchHospitals(force){
+  const {lat,lng}=state.pos, rad=state.radius;
+  const fresh = state.hospTs && (Date.now()-state.hospTs<CACHE_MS) && state.hospPos &&
+    haversine(lat,lng,state.hospPos.lat,state.hospPos.lng)<1 && state.hospRadius===rad && state.hospSrc==='osm';
+  if(!force && fresh) return;
+  state.loading=true; renderAll();
+  const r=rad*1000;
+  const q=`[out:json][timeout:25];(node["amenity"="hospital"](around:${r},${lat},${lng});way["amenity"="hospital"](around:${r},${lat},${lng});relation["amenity"="hospital"](around:${r},${lat},${lng}););out center tags 80;`;
+  let ok=false;
+  try{
+    const j=await overpass(q,30000,[nominatimTask(lat,lng,rad)]);
+    const list=(j.elements||[]).map(el=>{
+      const t=el.tags||{}; const la=el.lat ?? el.center?.lat, lo=el.lon ?? el.center?.lon;
+      if(!t.name||la==null||lo==null) return null;
+      return { id:el.type+'/'+el.id, nama:t.name, lat:la, lng:lo,
+        phone:t.phone||t['contact:phone']||'', emergency:t.emergency==='yes',
+        beds:t.beds?parseInt(t.beds,10):null,
+        addr:[t['addr:street'],t['addr:city']||t['addr:subdistrict']].filter(Boolean).join(', ') };
+    }).filter(Boolean);
+    list.sort((a,b)=>haversine(lat,lng,a.lat,a.lng)-haversine(lat,lng,b.lat,b.lng));
+    state.hosp=list.slice(0,30); state.hospTs=Date.now(); state.hospSrc='osm'; state.hospErr=false; applyRsLoc();
+    state.hospPos={lat,lng}; state.hospRadius=rad;
+    jset(LS.hosp,{hosp:state.hosp,ts:state.hospTs,pos:state.hospPos,radius:rad});
+    ok=true;
+  }catch(e){ state.hospErrWhy=alasan(e); }
+  state.loading=false;
+  if(ok){
+    if(!state.hosp.length) toast(`Tidak ada RS terdaftar dalam ${rad} km. Coba perluas radius.`,'info');
+    else if(isMasy()) toast(`${state.hosp.length} rumah sakit ditemukan.`,'ok');
+  } else if(state.hosp.length && state.hospSrc==='osm'){
+    toast('Gagal memperbarui daftar RS. Memakai data tersimpan.','err');
+  } else {
+    state.hospErr=true;
+    toast('Server peta belum menjawab. Periksa internet lalu tekan "Muat ulang".','err');
+  }
+  autoPick(false); renderAll();
+}
+ 
+/* ============ LAPORAN KAPASITAS ============ */
+function saveLap(){ jset(LS.lap,state.lap); }
+ 
+/* ============ LOGIKA KECOCOKAN ============ */
+function fitOf(lap,t){
+  if(t==='Hitam') return {s:'ok',why:'Tidak butuh bed'};
+  if(!lap) return {s:'unk',why:'Kapasitas belum dilaporkan'};
+  if(t==='Merah'){
+    const no=[]; if(lap.ugd<=0)no.push('UGD penuh'); if(lap.icu<=0)no.push('ICU penuh'); if(!lap.bedah)no.push('dokter bedah tidak ada');
+    return no.length?{s:'bad',why:no.join(', ')}:{s:'ok',why:'Sesuai kasus gawat'};
+  }
+  if(t==='Kuning') return lap.ugd>0?{s:'ok',why:'UGD tersedia'}:{s:'bad',why:'UGD penuh'};
+  return {s:'ok',why:'Rawat ringan'};
+}
+function view(){
+  return state.hosp.map(h=>{
+    const lap=state.lap[h.id]||null, f=fitOf(lap,state.triase);
+    return {...h,lap,f,rank:f.s==='ok'?2:f.s==='unk'?1:0,dist:haversine(state.pos.lat,state.pos.lng,h.lat,h.lng)};
+  }).sort((a,b)=>b.rank-a.rank||a.dist-b.dist);
+}
+ 
+/* ============ RENDER ============ */
+function renderSrc(){
+  const src={osm:'OpenStreetMap',demo:'DEMO (bukan data nyata)'}[state.hospSrc]||'—';
+  $('srcLine').innerHTML = state.loading ? 'Memuat daftar RS…' :
+    `<span class="badge ${state.hospSrc==='osm'?'b-info':'b-warn'}">Sumber: ${src}</span>` +
+    (state.hospTs?`<span>diperbarui <b class="ago" data-ts="${state.hospTs}">${ago(state.hospTs)}</b></span>`:'') +
+    `<span>· ${state.pos.src==='gps'?'lokasi GPS':'lokasi default (Purwokerto) — klik "Lokasi saya"'}</span>`;
+  $('warnDemo').innerHTML = state.hospSrc==='demo' ? '<div class="warnbox">Data di bawah hanya contoh karena daftar RS nyata tidak dapat dimuat. Jangan dipakai untuk keputusan sebenarnya.</div>' : '';
+}
+function renderRS(){
+  const list=view(), box=$('rsContainer'); box.innerHTML='';
+  if(!list.length){ box.innerHTML=state.loading?'<div class="empty">Memuat…</div>':(state.hospErr?'<div class="empty">Daftar rumah sakit belum bisa dimuat (server peta lambat atau internet bermasalah).'+(state.hospErrWhy?'<br><small>Penyebab: '+esc(state.hospErrWhy)+'</small>':'')+'<br><button class="btn btn-primary btn-sm" type="button" id="btnRetryRS" style="margin-top:10px">Coba lagi</button></div>':'<div class="empty">Tidak ada rumah sakit ditemukan.</div>'); const rb=$('btnRetryRS'); if(rb) rb.onclick=()=>fetchHospitals(true); return; }
+  const topOk=list.findIndex(r=>r.rank===2);
+  list.forEach((h,i)=>{
+    const el=document.createElement('div');
+    el.className='rs'+(state.selected===h.id?' active':'')+(h.rank===0?' bad':'')+(state.flash.has(h.id)?' flash':'');
+    el.onclick=()=>chooseRS(h.id);
+    const reco=(state.triase!=='Hitam'&&i===topOk&&h.rank===2)?'<span class="reco">REKOMENDASI</span>':(h.rank===1&&i===0&&topOk===-1?'<span class="reco call">HUBUNGI DULU</span>':'');
+    const L=h.lap, stale=L&&Date.now()-L.ts>STALE_MS, tel=cleanTel(h.phone);
+    const cap = L
+      ? `<span class="badge ${L.ugd>0?'b-ok':'b-bad'}">UGD kosong: ${L.ugd}</span><span class="badge ${L.icu>0?'b-ok':'b-bad'}">ICU kosong: ${L.icu}</span><span class="badge ${L.bedah?'b-ok':'b-warn'}">${L.bedah?'Dokter bedah ada':'Dokter bedah tidak ada'}</span>${stale?'<span class="badge b-warn">data usang</span>':''}`
+      : '<span class="badge b-gray">Kapasitas belum dilaporkan</span>';
+    const fcls={ok:'b-info',unk:'b-gray',bad:'b-bad'}[h.f.s];
+    el.innerHTML=`${reco}
+      <div class="rs-h"><span class="rs-n">${esc(h.nama)}</span><span class="dist">${h.dist.toFixed(1)} km</span></div>
+      <div class="badges">${cap}${h.emergency?'<span class="badge b-info">IGD/UGD (OSM)</span>':''}${h.demo?'<span class="badge b-bad">DEMO</span>':''}</div>
+      <div class="badges"><span class="badge ${fcls}">${esc(h.f.why)} (${state.triase})</span></div>
+      <div class="rs-foot"><span>${h.addr?esc(h.addr)+' · ':''}${L?`dilaporkan <b class="ago" data-ts="${L.ts}">${ago(L.ts)}</b> · ${esc(L.by||'-')}`:'tanpa laporan'}</span>
+        <span>${tel?`<a href="tel:${tel}" onclick="event.stopPropagation()">${esc(tel)}</a> · `:''}<a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Rute</a></span></div>`;
+    box.appendChild(el);
+  });
+  state.flash.clear();
+}
+function statusBadge(s){
+  return {Menunggu:'<span class="badge b-warn">Menunggu RS</span>',Diterima:'<span class="badge b-ok">Diterima (ACC)</span>',Tiba:'<span class="badge b-info">Pasien Tiba</span>',Ditolak:'<span class="badge b-bad">Ditolak</span>'}[s];
+}
+function pelaporKey(){ const n=norm(state.session&&state.session.nama); return n?('n:'+n):('d:'+state.dev); }
+function myHist(){
+  const k=pelaporKey(), anon=k.startsWith('d:');
+  return state.rujukan.filter(r=>!r.sembunyi&&(r.pelaporKey?r.pelaporKey===k:(anon&&r.owner===state.dev)));
+}
+function hapusRiwayat(ids){
+  // disembunyikan dari riwayat pelapor saja; data tetap ada di dashboard rumah sakit
+  state.rujukan.forEach(r=>{ if(ids.includes(r.id)) r.sembunyi=true; });
+  jset(LS.rjk,state.rujukan); renderAll();
+}
+function renderMyRef(){
+  const sn=state.session&&state.session.nama;
+  $('histNama').textContent=sn?sn:'tanpa nama (perangkat ini)';
+  const mine=myHist();
+  $('btnHapusTiba').hidden=!mine.some(r=>r.status==='Tiba');
+  const box=$('myRujukan');
+  if(!mine.length){ box.innerHTML='<div class="empty">Belum ada riwayat rujukan untuk '+(sn?'<b>'+esc(sn)+'</b>':'perangkat ini')+'.'+(sn?'':'<br><small>Keluar lalu masuk dengan mengisi nama tim agar riwayat terpisah per pelapor.</small>')+'</div>'; return; }
+  box.innerHTML=mine.slice(0,15).map(r=>{
+    const col=TCOLOR[r.triase], tol=r.status==='Ditolak', dia=r.status==='Diterima'||r.status==='Tiba', tib=r.status==='Tiba';
+    return `<div class="rj" style="border-left-color:${col}">
+      <div class="rj-h"><div><div class="rj-t">${esc(r.nama)} <span style="font-weight:500;color:var(--muted)">(${esc(r.usia)} th, ${esc(r.jk)}${r.golDarah?', gol. darah '+esc(r.golDarah):''})</span></div><div class="rj-id">${esc(r.id)} · ${jam(r.ts)} WIB</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge" style="background:${col};color:#fff">Triase ${r.triase}</span>${ambBadge(r)}${statusBadge(r.status)}</div></div>
+      <div class="rj-d"><div class="full"><b>RS Tujuan:</b> ${esc(r.rsNama)}</div></div>
+      <div class="timeline"><span class="done">① Terkirim</span><span class="${tol?'fail':dia?'done':''}">${tol?'② Ditolak':'② ACC RS'}</span><span class="${tib?'done':''}">③ Tiba di RS</span></div>
+      <div class="rj-d"><div class="full">${lokPetugasHtml(r)}</div></div>
+      ${r.status==='Diterima'&&perluAmb(r)?(r.ambTs?`<p class="note" style="color:#166534"><b>Ambulans berangkat ${jam(r.ambTs)} WIB</b> menuju lokasi Anda. Tetap di titik yang dikirim, atau perbarui lokasi jika berpindah.</p>`:'<p class="note" style="color:#166534">RS menerima. Ambulans akan menuju lokasi yang Anda kirim. Tetap di titik tersebut.</p>'):''}
+      ${(perluAmb(r)&&(r.status==='Menunggu'||r.status==='Diterima'))?`<div class="rj-a"><button class="btn btn-light btn-sm" type="button" onclick="perbaruiLokasi('${r.id}')">Perbarui lokasi saya</button></div>`:''}
+      ${tol?'<p class="note" style="color:#991b1b">RS menolak. Pilih rumah sakit lain dan kirim ulang rujukan.</p>':''}
+      ${tib?`<div class="rj-a"><button class="btn btn-light btn-sm" type="button" onclick="hapusRiwayat(['${r.id}'])">Hapus dari riwayat</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+function lokPetugasHtml(r){
+  if(!perluAmb(r)) return '<b>Tanpa ambulans:</b> pasien diantar sendiri ke '+esc(r.rsNama)+'. Lokasi tidak dikirim.';
+  if(r.lokLat==null) return '<b>Lokasi:</b> <span style="color:#991b1b">belum terkirim, tekan Perbarui lokasi saya</span>';
+  const R=rutePak(r);
+  return `<b>Lokasi Anda sudah terkirim ke ${esc(r.rsNama)}</b> (${Number(r.lokLat).toFixed(5)}, ${Number(r.lokLng).toFixed(5)}, ±${r.lokAkurasi} m, ${jam(r.lokTs)} WIB)`
+    +(R.km!=null?`<div style="margin-top:4px">Jarak RS ke lokasi Anda ±${R.km.toFixed(1)} km · <a target="_blank" rel="noopener" href="${R.url}">lihat rute ambulans</a></div>`:'');
+}
+async function perbaruiLokasi(id){
+  const r=state.rujukan.find(x=>x.id===id); if(!r||!perluAmb(r)||!myHist().some(x=>x.id===id)) return;
+  if(r.status!=='Menunggu'&&r.status!=='Diterima'){ toast('Rujukan ini sudah selesai.','info'); return; }
+  toast('Mengambil lokasi terbaru…','info');
+  try{ const f=await getFix(a=>toast('Mengunci GPS… ±'+Math.round(a)+' m','info')); r.lokLat=f.lat; r.lokLng=f.lng; r.lokAkurasi=Math.round(f.acc); r.lokTs=f.ts; jset(LS.rjk,state.rujukan); renderAll(); toast('Lokasi terbaru terkirim ke '+r.rsNama,'ok'); }
+  catch(e){ toast(pesanGPS(e),'err'); }
+}
+function ambBerangkat(id){
+  const r=state.rujukan.find(x=>x.id===id); if(!r||!isRS()||!isMine(r)||r.status!=='Diterima'||r.ambTs||!perluAmb(r)) return;
+  r.ambTs=Date.now(); jset(LS.rjk,state.rujukan); toast('Ambulans ditandai berangkat. Petugas melihat statusnya.','ok'); renderAll();
+}
+function perluAmb(r){ return r.butuhAmb!=='Tidak'; } // data lama dianggap butuh ambulans
+function ambBadge(r){ return perluAmb(r)?'<span class="badge b-bad">Butuh ambulans</span>':'<span class="badge b-gray">Tanpa ambulans (diantar sendiri)</span>'; }
+function rutePak(r){
+  // Rute dari lokasi rumah sakit (asal) ke lokasi petugas/pasien (tujuan)
+  if(r.lokLat==null) return null;
+  const L=state.rloc&&state.rloc[r.rsId]; if(L){ r.rsLat=L.lat; r.rsLng=L.lng; }
+  const dest=r.lokLat+','+r.lokLng, hasRS=r.rsLat!=null&&r.rsLng!=null;
+  const url='https://www.google.com/maps/dir/?api=1&travelmode=driving'+(hasRS?'&origin='+r.rsLat+','+r.rsLng:'')+'&destination='+dest;
+  const km=hasRS?haversine(r.rsLat,r.rsLng,r.lokLat,r.lokLng):null;
+  return {url,km,dest};
+}
+function lokHtml(r){
+  if(!perluAmb(r)) return '<b>Tanpa ambulans:</b> pasien diantar sendiri oleh petugas ke RS, lokasi tidak dikirim.';
+  if(r.lokLat==null) return `<b>Lokasi petugas:</b> GPS tidak tersedia`;
+  const R=rutePak(r);
+  return `<b>Lokasi petugas:</b> ${Number(r.lokLat).toFixed(5)}, ${Number(r.lokLng).toFixed(5)} (<b style="color:${r.lokAkurasi<=30?'#166534':r.lokAkurasi<=60?'#9a6700':'#991b1b'}">akurasi ±${r.lokAkurasi} m</b>, ${jam(r.lokTs)} WIB)
+    ${R.km!=null?`<div style="margin-top:4px"><b>${esc(r.rsNama)} → lokasi petugas:</b> ±${R.km.toFixed(1)} km (garis lurus)</div>`:''}
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-sm btn-acc" target="_blank" rel="noopener" href="${R.url}">Rute RS → lokasi petugas</a><a class="btn btn-sm btn-light" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${R.dest}">Lihat titik petugas</a></div>`;
+}
+function cekChips(r){
+  const gd=r.golDarah?`<span class="chip r">Gol. darah: ${esc(r.golDarah)}</span>`:'';
+  if(!r.sadar) return gd?`<div class="chips">${gd}</div>`:'';
+  const cls=(v,bad,mid)=>bad.includes(v)?'r':mid.includes(v)?'y':'g';
+  const c=[['Kesadaran: '+r.sadar,cls(r.sadar,['Tidak sadarkan diri'],['Sadar, tetapi bingung / linglung'])],
+    ['Napas: '+r.napas,cls(r.napas,['Tidak bernapas'],['Sesak'])],
+    ['Nadi: '+r.nadi,cls(r.nadi,['Tidak ada'],['Nyaris hilang'])]];
+  let h=gd+c.map(x=>`<span class="chip ${x[1]}">${esc(x[0])}</span>`).join('');
+  if(r.lukaDalam) h+=`<span class="chip y">Luka dalam: ${esc(r.lukaDalam)}</span>`;
+  if(r.lukaLuar) h+=`<span class="chip y">Luka luar: ${esc(r.lukaLuar)}</span>`;
+  if(!r.lukaDalam&&!r.lukaLuar) h+='<span class="chip">Tidak ada luka dicatat</span>';
+  return `<div class="chips">${h}</div>`;
+}
+function myRujukan(){ return state.rujukan.filter(isMine); }
+function renderStats(){
+  const r=myRujukan(), c=t=>r.filter(x=>x.triase===t).length, wait=r.filter(x=>x.status==='Menunggu').length;
+  const L=state.lap[myId()];
+  const it=[['w',r.length,'Total rujukan'],['m',c('Merah'),'Merah'],['k',c('Kuning'),'Kuning'],['h',c('Hijau'),'Hijau'],['b',c('Hitam'),'Hitam'],
+    ['w',`${wait} / ${L?L.ugd:'?'}`,'Menunggu / Bed UGD kosong']];
+  $('stats').innerHTML=it.map(i=>`<div class="stat ${i[0]}"><div class="n">${i[1]}</div><div class="l">${i[2]}</div></div>`).join('');
+}
+function renderRujukan(){
+  const q=$('cari').value.trim().toLowerCase(),ft=$('fTriase').value,fs=$('fStatus').value;
+  const data=myRujukan().filter(r=>(!ft||r.triase===ft)&&(!fs||r.status===fs)&&(!q||(r.nama+' '+(r.golDarah||'')+' '+r.ciri+' '+r.kondisi+' '+(r.lukaDalam||'')+' '+(r.lukaLuar||'')).toLowerCase().includes(q)));
+  const box=$('rujukanContainer');
+  if(!data.length){ box.innerHTML='<div class="empty">'+(myRujukan().length?'Tidak ada rujukan yang cocok dengan filter.':'Belum ada rujukan masuk untuk rumah sakit Anda.')+'</div>'; return; }
+  box.innerHTML=data.map(r=>{
+    const col=TCOLOR[r.triase];
+    const dia=r.status==='Diterima'||r.status==='Tiba',tib=r.status==='Tiba',tol=r.status==='Ditolak';
+    return `<div class="rj" style="border-left-color:${col}">
+      <div class="rj-h"><div><div class="rj-t">${esc(r.nama)} <span style="font-weight:500;color:var(--muted)">(${esc(r.usia)} th, ${esc(r.jk)}${r.golDarah?', gol. darah '+esc(r.golDarah):''})</span></div><div class="rj-id">${esc(r.id)}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge" style="background:${col};color:#fff">Triase ${r.triase}</span>${ambBadge(r)}${statusBadge(r.status)}</div></div>
+      <div class="rj-d">
+        <div><b>Dikirim:</b> ${jam(r.ts)} WIB${r.status==='Menunggu'?` · menunggu <b class="wait" data-ts="${r.ts}">${dur(r.ts)}</b>`:''}</div>
+        <div><b>Petugas:</b> ${esc(r.petugas||'-')}</div>
+        <div class="full">${lokHtml(r)}${r.ambTs?`<div style="margin-top:6px"><b>Ambulans berangkat:</b> ${jam(r.ambTs)} WIB</div>`:''}</div>
+        <div class="full"><b>Ciri fisik:</b> ${esc(r.ciri)}</div><div class="full"><b>Kondisi medis:</b> ${esc(r.kondisi)}</div>
+        <div class="full">${cekChips(r)}</div></div>
+      <div class="timeline"><span class="done">① Terkirim</span><span class="${tol?'fail':dia?'done':''}">${tol?'② Ditolak':'② ACC RS'}</span><span class="${tib?'done':''}">③ Tiba di RS</span></div>
+      <div class="rj-a">
+        ${r.status==='Menunggu'?`<button class="btn btn-acc btn-sm" onclick="updateStatus('${r.id}','Diterima')">ACC / Terima</button><button class="btn btn-tolak btn-sm" onclick="updateStatus('${r.id}','Ditolak')">Tolak (penuh)</button>`:''}
+        ${r.status==='Diterima'&&perluAmb(r)&&!r.ambTs?`<button class="btn btn-acc btn-sm" onclick="ambBerangkat('${r.id}')">Ambulans Berangkat ke Lokasi</button>`:''}
+        ${r.status==='Diterima'?`<button class="btn btn-tiba btn-sm" onclick="updateStatus('${r.id}','Tiba')">Tandai Pasien Tiba</button>`:''}
+      </div></div>`;
+  }).join('');
+}
+function renderCap(){
+  const L=state.lap[myId()], box=$('capNow');
+  if(!L){ box.innerHTML='<span class="badge b-gray">Kapasitas belum dilaporkan</span><span>Isi form di bawah agar petugas lapangan bisa melihat kondisi RS Anda.</span>'; return; }
+  const stale=Date.now()-L.ts>STALE_MS;
+  box.innerHTML=`<b>Kondisi saat ini:</b><span class="badge ${L.ugd>0?'b-ok':'b-bad'}">UGD kosong: ${L.ugd}</span><span class="badge ${L.icu>0?'b-ok':'b-bad'}">ICU kosong: ${L.icu}</span><span class="badge ${L.bedah?'b-ok':'b-warn'}">Dokter bedah ${L.bedah?'ada':'tidak ada'}</span>${stale?'<span class="badge b-warn">usang</span>':''}<span style="color:var(--muted)">dilaporkan <b class="ago" data-ts="${L.ts}">${ago(L.ts)}</b> · ${esc(L.by||'-')}</span>`;
+}
+/* ===== LOKASI RS AKURAT (dikunci dari GPS perangkat RS) ===== */
+function applyRsLoc(){
+  const L=state.rloc||{};
+  [state.hosp,state.allHosp].forEach(arr=>(arr||[]).forEach(h=>{
+    const v=L[h.id]; if(!v) return;
+    if(h._osm===undefined) h._osm={lat:h.lat,lng:h.lng};
+    h.lat=v.lat; h.lng=v.lng; h.akurat=true;
+  }));
+}
+function rsRef(id){
+  for(const arr of [state.hosp,state.allHosp]){ const h=(arr||[]).find(x=>x.id===id); if(h) return h; }
+  return null;
+}
+function rsRefPos(id){ const h=rsRef(id); return h?(h._osm||{lat:h.lat,lng:h.lng}):null; }
+function simpanRsLoc(id,f){
+  state.rloc[id]={lat:f.lat,lng:f.lng,acc:Math.round(f.acc),ts:Date.now()}; jset(LS.rloc,state.rloc);
+  applyRsLoc(); renderAll();
+}
+function renderRsLok(){
+  const el=$('rsLokStatus'); if(!el||!isRS()) return;
+  const id=myId(), v=state.rloc[id], ref=rsRef(id);
+  const gm=(la,lo)=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}">buka di Google Maps</a>`;
+  if(v) el.innerHTML=`<b>Lokasi RS terkunci dari GPS</b> ${Number(v.lat).toFixed(6)}, ${Number(v.lng).toFixed(6)} (akurasi ±${v.acc} m, ${new Date(v.ts).toLocaleString('id-ID')}) · ${gm(v.lat,v.lng)}<br>Titik inilah yang dipakai sebagai asal rute ambulans dan jarak ke petugas.`;
+  else if(ref) el.innerHTML=`Memakai titik dari peta OpenStreetMap (${Number(ref.lat).toFixed(5)}, ${Number(ref.lng).toFixed(5)}) yang bisa meleset. Saat Anda berada di RS, tekan <b>Kunci lokasi RS sekarang</b> agar sesuai posisi sebenarnya.`;
+  else el.innerHTML='Lokasi RS belum diketahui. Saat Anda berada di RS, tekan <b>Kunci lokasi RS sekarang</b>.';
+}
+async function kunciRS(manual){
+  const id=myId(); if(!id) return;
+  const btn=$('btnRsLok'), lbl=btn?btn.innerHTML:'';
+  if(manual&&btn){ btn.disabled=true; btn.textContent='Mengunci GPS…'; }
+  let f;
+  try{ f=await getFix(a=>{ if(manual&&btn) btn.textContent='Mengunci GPS… ±'+Math.round(a)+' m'; }); }
+  catch(e){ if(manual) toast(pesanGPS(e),'err'); if(btn){ btn.disabled=false; btn.innerHTML=lbl; } return; }
+  if(btn){ btn.disabled=false; btn.innerHTML=lbl; }
+  const ref=rsRefPos(id), d=ref?haversine(ref.lat,ref.lng,f.lat,f.lng):null;
+  if(manual){
+    if(d!=null&&d>0.3&&!confirm(`Posisi perangkat ini berjarak ±${d.toFixed(1)} km dari titik RS di peta.\n\nSimpan posisi ini sebagai lokasi RS? Lakukan hanya jika Anda benar-benar sedang berada di RS.`)) return;
+    simpanRsLoc(id,f); toast(`Lokasi RS terkunci (±${Math.round(f.acc)} m)`,'ok'); return;
+  }
+  // otomatis saat membuka web: hanya bila perangkat memang berada di sekitar RS (<1 km dari titik RS)
+  if(d==null) return;
+  if(d>1){ toast('Perangkat ini jauh dari RS, lokasi RS tidak diubah. Kunci lokasi manual saat Anda berada di RS.','info'); return; }
+  const v=state.rloc[id];
+  if(!v||f.acc<=v.acc||Date.now()-v.ts>7*864e5){ simpanRsLoc(id,f); toast(`Lokasi RS dikunci dari GPS (±${Math.round(f.acc)} m)`,'ok'); }
+}
+function autoKunciRS(){ if(isRS()&&myId()&&navigator.geolocation) kunciRS(false); }
+function renderAll(){
+  applyRsLoc();
+  renderDatalists();
+  if(isMasy()){ renderSrc(); renderRS(); renderMyRef(); }
+  if(isRS()){ renderStats(); renderRujukan(); renderCap(); renderRemind(); renderRsLok(); }
+}
+ 
+/* ============ AKSI ============ */
+function chooseRS(id){
+  const h=view().find(x=>x.id===id); if(!h) return;
+  if(h.f.s==='bad' && !confirm(`${h.nama}: ${h.f.why}.\nTidak sesuai untuk triase ${state.triase}. Tetap pilih RS ini?`)) return;
+  if(h.f.s==='unk') toast('Kapasitas RS ini belum dilaporkan. Hubungi IGD sebelum mengirim pasien.','info');
+  state.manual=true; state.selected=id; $('selectedRSName').value=`${h.nama} (${h.dist.toFixed(1)} km)`;
+  $('selNote').textContent='Dipilih manual oleh Anda. Ganti kategori triase untuk memilih otomatis lagi.'; renderRS();
+}
+function autoPick(notify){
+  if(!isMasy()||state.manual||!state.hosp.length) return;
+  const list=view(), best=list.find(r=>r.rank===2)||list.find(r=>r.rank===1)||null, note=$('selNote');
+  if(!best){
+    state.selected=null; $('selectedRSName').value='';
+    note.textContent='Tidak ada RS yang cocok untuk triase ini (semua tercatat penuh). Perluas radius atau hubungi RS langsung.';
+    if(notify) toast('Tidak ada RS yang cocok untuk triase '+state.triase+'. Perluas radius atau hubungi RS.','err');
+    return;
+  }
+  state.selected=best.id; $('selectedRSName').value=`${best.nama} (${best.dist.toFixed(1)} km)`;
+  note.textContent = best.rank===2
+    ? `Dipilih otomatis: RS terdekat yang cocok untuk triase ${state.triase} (${best.f.why}). Klik RS lain untuk mengganti.`
+    : `Dipilih otomatis: RS terdekat, tapi kapasitasnya belum dilaporkan. Hubungi IGD dulu sebelum mengirim pasien.`;
+  if(notify) toast(`RS dipilih otomatis: ${best.nama} (${best.dist.toFixed(1)} km)`,best.rank===2?'ok':'info');
+}
+function setTriase(t,silent){
+  state.triase=t; state.manual=false; document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('sel',b.dataset.t===t));
+  autoPick(!silent);
+  const cur=state.selected&&view().find(r=>r.id===state.selected);
+  if(cur&&cur.f.s==='bad') toast(`${cur.nama} kurang sesuai untuk triase ${t}: ${cur.f.why}`,'err');
+  renderRS();
+}
+function updateStatus(id,status){
+  const r=state.rujukan.find(x=>x.id===id); if(!r||!isRS()||!isMine(r)) return;
+  const L=state.lap[myId()];
+  if(status==='Diterima'&&(r.triase==='Merah'||r.triase==='Kuning')&&L){
+    if(L.ugd<=0){ toast('Bed UGD tercatat penuh. Tolak, atau perbarui laporan kapasitas.','err'); return; }
+    L.ugd--; L.ts=Date.now(); L.by=(L.by||'').replace(/ \(ACC otomatis\)$/,'')+' (ACC otomatis)'; saveLap();
+  }
+  r.status=status; jset(LS.rjk,state.rujukan);
+  toast(`${r.nama}: ${status}`,status==='Ditolak'?'err':'ok'); renderAll();
+}
+const MAX_AKURASI=100;   // meter; hasil lebih kasar dari ini ditolak (bukan titik yang bisa diandalkan di Google Maps)
+const TARGET_AKURASI=30; // meter; berhenti lebih awal bila sudah setajam ini
+const WAKTU_GPS=25000;   // ms; maksimal menunggu GPS "mengunci" lebih akurat
+function getFix(onProg){
+  // GPS asli perangkat: selalu posisi baru (tanpa cache), terus memantau sampai akurasi cukup tajam
+  return new Promise((res,rej)=>{
+    if(!navigator.geolocation) return rej(new Error('nogps'));
+    let best=null, done=false, wid=null, tm=null;
+    const fin=()=>{
+      if(done) return; done=true; navigator.geolocation.clearWatch(wid); clearTimeout(tm);
+      if(!best) return rej(new Error('timeout'));
+      if(best.acc>MAX_AKURASI) return rej(Object.assign(new Error('akurasi'),{acc:best.acc}));
+      state.pos={lat:best.lat,lng:best.lng,src:'gps'}; res(best);
+    };
+    tm=setTimeout(fin,WAKTU_GPS);
+    wid=navigator.geolocation.watchPosition(
+      p=>{
+        if(Date.now()-p.timestamp>20000) return; // abaikan posisi basi
+        const c={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,ts:Date.now()};
+        if(!best||c.acc<best.acc) best=c;
+        if(onProg) onProg(best.acc);
+        if(best.acc<=TARGET_AKURASI) fin();
+      },
+      err=>{ if(!best){ done=true; clearTimeout(tm); navigator.geolocation.clearWatch(wid); rej(err); } },
+      {enableHighAccuracy:true,timeout:WAKTU_GPS,maximumAge:0});
+  });
+}
+function pesanGPS(e){
+  if(e&&e.message==='akurasi') return `Lokasi belum cukup akurat (±${Math.round(e.acc)} m, perlu ±${MAX_AKURASI} m atau lebih baik) sehingga bisa salah di Google Maps. Aktifkan GPS/lokasi akurat, pindah ke area terbuka, tunggu beberapa detik, lalu kirim lagi.`;
+  if(e&&e.code===1) return 'Akses lokasi ditolak. Izinkan lokasi untuk situs ini di browser, lalu kirim lagi.';
+  return 'Lokasi GPS belum didapat. Pastikan GPS aktif dan izin lokasi diberikan, lalu kirim lagi.';
+}
+$('formPasien').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const h=state.hosp.find(x=>x.id===state.selected);
+  if(!h){ toast('Pilih rumah sakit tujuan dulu dari daftar.','err'); return; }
+  if(CLOUD.on&&!CLOUD.ok){ toast('Belum terhubung ke server. Rujukan belum bisa dikirim, periksa internet Anda.','err'); return; }
+  const butuhAmb='Ya'; // semua rujukan memakai ambulans; lokasi GPS selalu dikirim
+  let fix=null;
+  if(butuhAmb==='Ya'){
+    // Ambulans dibutuhkan: lokasi GPS asli pengirim diambil otomatis dan wajib ikut terkirim
+    const btn=$('btnKirimRJK'), lbl=btn.innerHTML; btn.disabled=true; btn.textContent='Mengambil lokasi GPS…';
+    let gpsErr=null;
+    try{ fix=await getFix(a=>{ btn.textContent='Mengunci GPS… akurasi ±'+Math.round(a)+' m'; }); }catch(err){ gpsErr=err; }
+    btn.disabled=false; btn.innerHTML=lbl;
+    if(!fix){ toast('Rujukan belum terkirim. '+pesanGPS(gpsErr),'err'); return; }
+  }
+  state.rujukan.unshift({ butuhAmb,lokLat:fix?fix.lat:null,lokLng:fix?fix.lng:null,lokAkurasi:fix?Math.round(fix.acc):null,lokTs:fix?fix.ts:null,lokSumber:fix?'GPS':'', id:'RJK-'+Date.now().toString().slice(-6),
+    nama:$('namaPasien').value.trim(),usia:$('usiaPasien').value,jk:$('jkPasien').value,golDarah:$('golPasien').value,
+    ciri:$('ciriPasien').value.trim(),kondisi:$('kondisiPasien').value.trim(),
+    sadar:document.querySelector('input[name=cekSadar]:checked').value,
+    napas:document.querySelector('input[name=cekNapas]:checked').value,
+    nadi:document.querySelector('input[name=cekNadi]:checked').value,
+    lukaDalam:$('lukaDalam').checked?($('ketLukaDalam').value.trim()||'(tanpa deskripsi)'):'',
+    lukaLuar:$('lukaLuar').checked?($('ketLukaLuar').value.trim()||'(bagian tidak diisi)'):'',
+    petugas:$('petugas').value.trim(),triase:state.triase,owner:state.dev,pelaporKey:pelaporKey(),pelaporNama:state.session.nama||'',
+    rsId:h.id,rsNama:h.nama,rsLat:h.lat,rsLng:h.lng,rsTel:h.phone||'',status:'Menunggu',ts:Date.now() });
+  jset(LS.rjk,state.rujukan);
+  const pet=$('petugas').value;
+  e.target.reset(); syncLuka(); $('petugas').value=pet; state.selected=null; $('selectedRSName').value=''; state.manual=false; setTriase('Merah',true);
+  toast(butuhAmb==='Ya'?'Rujukan & lokasi GPS Anda (±'+Math.round(fix.acc)+' m) terkirim ke '+h.nama:'Rujukan terkirim ke '+h.nama+' (tanpa ambulans)','ok'); renderAll();
+});
+$('formLap').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=myId(); if(!id) return;
+  state.lap[id]={ugd:Math.max(0,parseInt($('lapUGD').value,10)||0),icu:Math.max(0,parseInt($('lapICU').value,10)||0),
+    bedah:$('lapBedah').value==='1',ts:Date.now(),rep:Date.now(),by:$('lapBy').value.trim()||'Petugas '+state.session.nama,src:'manual'};
+  saveLap(); { const L=state.lap[id]; syncServer({action:'lapor',nama:state.session.nama,ugd:L.ugd,icu:L.icu,bedah:L.bedah}); }
+  renderAll(); toast('Laporan kapasitas disimpan.','ok');
+});
+$('btnLapDel').addEventListener('click',()=>{ const id=myId(); if(id&&state.lap[id]){ delete state.lap[id]; saveLap(); renderAll(); toast('Laporan dihapus.','info'); } });
+ 
+function syncLuka(){
+  $('boxLukaDalam').hidden=!$('lukaDalam').checked; $('boxLukaLuar').hidden=!$('lukaLuar').checked;
+  if(!$('lukaDalam').checked) $('ketLukaDalam').value=''; if(!$('lukaLuar').checked) $('ketLukaLuar').value='';
+}
+$('lukaDalam').addEventListener('change',syncLuka); $('lukaLuar').addEventListener('change',syncLuka);
+document.querySelectorAll('.tb').forEach(b=>b.addEventListener('click',()=>setTriase(b.dataset.t)));
+['cari','fTriase','fStatus'].forEach(id=>$(id).addEventListener('input',renderRujukan));
+$('radius').addEventListener('change',e=>{ state.radius=+e.target.value; fetchHospitals(true); });
+$('btnRefresh').addEventListener('click',()=>{ fetchHospitals(true); });
+$('btnGPS').addEventListener('click',()=>useGPS(true));
+$('btnRsLok').addEventListener('click',()=>kunciRS(true));
+function useGPS(manual){
+  if(!navigator.geolocation){ if(manual) toast('Browser tidak mendukung GPS.','err'); return; }
+  if(manual) toast('Mencari lokasi…','info');
+  navigator.geolocation.getCurrentPosition(
+    p=>{ state.pos={lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'}; fetchHospitals(true); },
+    ()=>{ if(manual) toast('Gagal mengambil lokasi (izin ditolak?). Memakai lokasi default.','err'); },
+    {enableHighAccuracy:true,timeout:9000});
+}
+$('btnCSV').addEventListener('click',()=>{
+  const data=myRujukan();
+  if(!data.length){ toast('Belum ada data untuk diekspor.','err'); return; }
+  const head=['ID','Waktu','Nama','Usia','JK','Gol. Darah','Triase','RS Tujuan','Status','Butuh Ambulans','Petugas','Lat Lokasi','Lng Lokasi','Akurasi (m)','Ambulans Berangkat','Ciri Fisik','Kondisi','Kesadaran','Pernapasan','Nadi','Luka Dalam','Luka Luar'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=data.map(r=>[r.id,new Date(r.ts).toLocaleString('id-ID'),r.nama,r.usia,r.jk,r.golDarah,r.triase,r.rsNama,r.status,perluAmb(r)?'Ya':'Tidak',r.petugas,r.lokLat,r.lokLng,r.lokAkurasi,r.ambTs?new Date(r.ambTs).toLocaleString('id-ID'):'',r.ciri,r.kondisi,r.sadar,r.napas,r.nadi,r.lukaDalam,r.lukaLuar].map(q).join(','));
+  const blob=new Blob(['\ufeff'+head.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='rujukan-triase.csv'; a.click();
+});
+$('btnHapus').addEventListener('click',()=>{
+  if(!myRujukan().length) return;
+  if(confirm('Hapus SEMUA rujukan untuk rumah sakit Anda? Tindakan ini tidak bisa dibatalkan.')){
+    const gone=state.rujukan.filter(r=>isMine(r)).map(r=>r.id);
+    state.rujukan=state.rujukan.filter(r=>!isMine(r)); jset(LS.rjk,state.rujukan); cloudDelRujukan(gone); renderAll();
+  }
+});
+ 
+/* ============ BANTUAN & MASUKAN ============ */
+const HELP=[
+ {r:'darurat',t:'',b:''},
+ {r:'all',t:'Apa itu ALINE?',b:'<p>Sistem untuk membantu petugas lapangan mengirim rujukan pasien saat bencana/MCI ke rumah sakit yang sesuai, dan membantu rumah sakit menerima atau menolak rujukan.</p>'},
+ {r:'rs',t:'Lokasi RS akurat',b:'<p>Saat membuka web dari RS, lokasi GPS perangkat otomatis dikunci sebagai lokasi RS (jika perangkat berada dalam 1 km dari titik RS di peta). Atau tekan <b>Kunci lokasi RS sekarang</b> di bagian atas panel. Lokasi terkunci dipakai sebagai asal rute ambulans dan jarak ke petugas.</p>'},
+ {r:'login',t:'Cara masuk',b:'<ul><li><b>Petugas Lapangan:</b> cukup isi nama/tim lalu masuk, tanpa sandi.</li><li><b>Rumah Sakit:</b> isi nama RS dan sandi. RS baru daftar lewat tab "Daftar akun RS baru" dengan kode pendaftaran dari posko/admin.</li></ul>'},
+ {r:'login',t:'Lupa sandi RS',b:'<p>Hanya berlaku untuk pihak RS. Buka tab <b>Pihak Rumah Sakit → Lupa sandi</b>, isi nama RS dan kode pendaftaran, lalu atur ulang sandi atau hapus akun. Petugas lapangan tidak memakai sandi.</p>'},
+ {r:'masy',t:'Cara mengirim rujukan pasien',b:'<ol><li>Isi nama, usia, jenis kelamin, golongan darah, ciri fisik, dan keluhan.</li><li>Isi ceklis kesadaran, pernapasan, nadi, dan luka.</li><li>Pilih kategori triase (Merah/Kuning/Hijau/Hitam).</li><li>Periksa RS tujuan yang terisi otomatis. Izinkan akses lokasi (GPS) di browser. Lokasi GPS asli Anda otomatis ikut terkirim saat rujukan dikirim agar ambulans bisa menjemput.</li><li>Klik <b>Kirim Rujukan</b>. Lokasi GPS Anda otomatis dikirim ke RS beserta tombol peta/rute. Jika berpindah, tekan <b>Perbarui lokasi saya</b> di riwayat. Setelah RS ACC dan menandai ambulans berangkat, statusnya tampil di riwayat Anda.</li></ol>'},
+ {r:'masy',t:'Arti kategori triase',b:'<ul><li><b>Merah:</b> gawat, butuh penanganan segera.</li><li><b>Kuning:</b> sedang, bisa menunggu sebentar.</li><li><b>Hijau:</b> ringan.</li><li><b>Hitam:</b> meninggal / tidak tertolong.</li></ul>'},
+ {r:'masy',t:'Bagaimana RS dipilih otomatis?',b:'<p>Saat triase dipilih, sistem memilih RS <b>terdekat</b> yang bed-nya cocok (Merah: UGD, ICU, dokter bedah; Kuning: UGD). Anda tetap bisa klik RS lain di daftar. Data bed hanya akurat bila RS rutin melapor, jadi konfirmasi lewat telepon untuk kasus gawat.</p>'},
+ {r:'masy',t:'Daftar RS kosong / muncul DEMO',b:'<p>Klik <b>Lokasi saya</b> dan izinkan lokasi, lalu <b>Muat ulang</b> atau perbesar radius. Data DEMO muncul bila internet/server peta tidak bisa dijangkau.</p>'},
+ {r:'masy',t:'Melihat status rujukan',b:'<p>Lihat bagian <b>Riwayat Rujukan</b>. Riwayat terpisah per nama petugas/tim yang Anda isi saat masuk (gunakan nama yang sama setiap kali). Alur: Menunggu → ACC RS → Pasien tiba, dan riwayat yang sudah tiba bisa dihapus. Bila ditolak, pilih RS lain dan kirim ulang.</p>'},
+ {r:'rs',t:'Menerima / menolak rujukan',b:'<p>Di <b>Rujukan Masuk</b>, klik <b>ACC</b> atau <b>Tolak</b>. Setelah pasien sampai, klik <b>Tandai Pasien Tiba</b>. ACC pasien Merah/Kuning mengurangi bed UGD otomatis.</p>'},
+ {r:'rs',t:'Memperbarui sisa bed',b:'<p>Isi form <b>Perbarui kapasitas</b> (UGD, ICU, dokter bedah) lalu simpan. Laporan lebih dari 7 hari memicu pengingat, dan lebih dari 6 jam ditandai "usang" di daftar RS.</p>'},
+ {r:'rs',t:'Pengingat email mingguan',b:'<p>Pengingat dikirim ke email petugas RS. Atur atau ubah email, atau kirim email tes, lewat banner di bagian atas halaman RS. Cek folder Spam bila tidak masuk.</p>'},
+ {r:'all',t:'Data saya tersimpan di mana?',b:'<p>Saat ini data akun dan rujukan tersimpan di browser perangkat yang dipakai, sehingga tidak otomatis terbagi ke perangkat lain.</p>'}
+];
+function renderHelp(){
+  const role=state.session?state.session.role:'login';
+  const show=HELP.filter(h=>h.r==='darurat'||h.r==='all'||h.r===role);
+  $('hpHelp').innerHTML='<div class="hp-sos"><b>Keadaan darurat?</b> Jangan menunggu web ini. Hubungi <b>119</b> (ambulans) atau langsung IGD rumah sakit terdekat.</div>'+
+    show.filter(h=>h.t).map(h=>`<details><summary>${h.t}</summary><div>${h.b}</div></details>`).join('');
+}
+function helpTab(t){
+  $('hpTabHelp').classList.toggle('on',t==='help'); $('hpTabAsk').classList.toggle('on',t==='ask'); $('hpTabFb').classList.toggle('on',t==='fb');
+  $('hpHelp').hidden=t!=='help'; $('hpAsk').hidden=t!=='ask'; $('hpFb').hidden=t!=='fb';
+  if(t==='ask'){ $('askSug').innerHTML=['Lupa sandi','RS tidak muncul','Cara kirim rujukan','Arti triase','Update bed','Email pengingat'].map(x=>`<button type="button">${x}</button>`).join(''); setTimeout(()=>$('askQ').focus(),50); }
+}
+const STOP=new Set(['yang','dan','di','ke','dari','untuk','apa','bagaimana','gimana','cara','kenapa','kok','itu','ini','saya','aku','bisa','tidak','nggak','ga','tak','mau','ingin','dengan','atau','pada','ada','akan','lagi','sudah','belum']);
+function askSearch(q){
+  const role=state.session?state.session.role:'login';
+  const pool=HELP.filter(h=>h.t&&(h.r==='all'||h.r===role||h.r==='masy'||h.r==='rs'||h.r==='login'));
+  const toks=q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
+  const scored=pool.map(h=>{
+    const title=h.t.toLowerCase(), body=h.b.replace(/<[^>]+>/g,' ').toLowerCase();
+    let sc=0; toks.forEach(w=>{ if(title.includes(w)) sc+=3; else if(body.includes(w)) sc+=1; });
+    return {h,sc};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+  const box=$('askRes');
+  if(!scored.length){
+    box.innerHTML=`<div class="warnbox">Belum ada jawaban yang cocok untuk "<b>${esc(q)}</b>".</div><button class="btn btn-primary" type="button" id="askSend" style="margin-top:0">Kirim pertanyaan ini ke pengelola</button>`;
+    $('askSend').onclick=()=>{ $('fbJenis').value='Pertanyaan'; $('fbPesan').value=q; helpTab('fb'); };
+    return;
+  }
+  box.innerHTML=scored.map((x,i)=>`<details ${i===0?'open':''}><summary>${x.h.t}</summary><div>${x.h.b}</div></details>`).join('')+
+    '<p class="note">Belum terjawab? <a id="askMore">Kirim pertanyaan ke pengelola</a></p>';
+  $('askMore').onclick=()=>{ $('fbJenis').value='Pertanyaan'; $('fbPesan').value=q; helpTab('fb'); };
+}
+$('formAsk').addEventListener('submit',e=>{ e.preventDefault(); const q=$('askQ').value.trim(); if(q) askSearch(q); });
+$('askSug').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $('askQ').value=b.textContent; askSearch(b.textContent); });
+$('hpTabAsk').addEventListener('click',()=>helpTab('ask'));
+function helpOpen(open,tab){ const p=$('helpPanel'); p.hidden=!open; if(open){ renderHelp(); helpTab(tab||'help'); } }
+$('fabHelp').addEventListener('click',()=>helpOpen($('helpPanel').hidden));
+$('hpClose').addEventListener('click',()=>helpOpen(false));
+$('hpTabHelp').addEventListener('click',()=>helpTab('help')); $('hpTabFb').addEventListener('click',()=>helpTab('fb'));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') helpOpen(false); });
+$('formFb').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const fb={ts:Date.now(),jenis:$('fbJenis').value,pesan:$('fbPesan').value.trim(),rating:$('fbRating').value,kontak:$('fbKontak').value.trim(),
+    peran:state.session?(state.session.role==='rs'?'RS: '+state.session.nama:'Masyarakat'):'Belum login'};
+  if(!fb.pesan) return;
+  const all=jget('triase_fb_v1',[]); all.unshift(fb); jset('triase_fb_v1',all.slice(0,50));
+  if(SCRIPT_URL){ await syncServer({action:'feedback',...fb}); toast('Terima kasih! Masukan Anda terkirim.','ok'); }
+  else if(FEEDBACK_EMAIL){
+    const body=`${fb.pesan}\n\nJenis: ${fb.jenis}\nPenilaian: ${fb.rating||'-'}\nPeran: ${fb.peran}\nKontak: ${fb.kontak||'-'}`;
+    location.href=`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Masukan ALINE: '+fb.jenis)}&body=${encodeURIComponent(body)}`;
+    toast('Aplikasi email dibuka. Kirim emailnya untuk menyelesaikan.','info');
+  } else toast('Masukan tersimpan di perangkat ini. Isi SCRIPT_URL atau FEEDBACK_EMAIL agar sampai ke pengelola.','info');
+  e.target.reset(); helpTab('help'); helpOpen(false);
+});
+ 
+/* ===== KOTAK MASUK PENGELOLA ===== */
+function fbCard(f){
+  const d=new Date(f.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const star=f.rating?' · Nilai '+f.rating+'/5':'';
+  return `<div class="rj" style="padding:9px 11px;margin:8px 0;border-left-color:var(--primary-2)">
+    <div style="font-size:.74rem;color:var(--muted)"><b>${esc(f.jenis)}</b>${star} · ${d}</div>
+    <div style="font-size:.84rem;margin:4px 0;white-space:pre-wrap">${esc(f.pesan)}</div>
+    <div style="font-size:.72rem;color:var(--muted)">${esc(f.peran||'-')}${f.kontak?' · '+esc(f.kontak):''}</div></div>`;
+}
+async function loadInbox(){
+  const box=$('inbox');
+  if(!SCRIPT_URL){
+    const l=jget('triase_fb_v1',[]);
+    box.innerHTML=`<p class="note">Mode lokal: hanya masukan yang dikirim dari perangkat ini (${l.length}). Isi SCRIPT_URL agar semua masukan terkumpul.</p>`+(l.map(fbCard).join('')||'<div class="empty">Belum ada masukan.</div>');
+    return;
+  }
+  const pin=prompt('Masukkan PIN pengelola (ADMIN_PIN di Code.gs):'); if(!pin) return;
+  box.innerHTML='<p class="note">Memuat…</p>';
+  try{
+    const r=await fetch(`${SCRIPT_URL}?action=masukan&pin=${encodeURIComponent(pin)}`); const j=await r.json();
+    if(!j.ok) throw new Error(j.error||'gagal');
+    box.innerHTML=`<p class="note">${j.items.length} masukan terbaru. <a id="inboxRef">Muat ulang</a></p>`+(j.items.map(fbCard).join('')||'<div class="empty">Belum ada masukan.</div>');
+    $('inboxRef').onclick=loadInbox;
+  }catch(e){ box.innerHTML='<p class="note" style="color:#991b1b">Gagal memuat: PIN salah atau Apps Script belum di-deploy ulang.</p>'; }
+}
+$('btnInbox').addEventListener('click',loadInbox);
+$('btnHapusTiba').addEventListener('click',()=>{
+  const ids=myHist().filter(r=>r.status==='Tiba').map(r=>r.id); if(!ids.length) return;
+  if(confirm(`Hapus ${ids.length} riwayat pasien yang sudah tiba di RS dari daftar Anda? Data di dashboard rumah sakit tidak ikut terhapus.`)) hapusRiwayat(ids);
+});
+ 
+/* ============ ONLINE (Firebase Realtime Database, REST + streaming) ============ */
+const CLOUD={ on:!!String(FIREBASE_URL).trim(), ready:false, ok:false, applying:false, dirty:{}, timer:null,
+  data:{rujukan:{},lap:{},rsloc:{},akun:{}} };
+const FB=()=>String(FIREBASE_URL).trim().replace(/\/+$/,'');
+const encK=k=>String(k).replace(/[%.$#\[\]\/]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0'));
+const CPATH=()=>({[LS.rjk]:'rujukan',[LS.lap]:'lap',[LS.rloc]:'rsloc',[LS.acc]:'akun'});
+function setAt(root,path,data){
+  const seg=String(path).split('/').filter(Boolean);
+  if(!seg.length){
+    Object.keys(root).forEach(k=>delete root[k]);
+    if(data&&typeof data==='object') Object.assign(root,JSON.parse(JSON.stringify(data)));
+    return;
+  }
+  let o=root;
+  for(let i=0;i<seg.length-1;i++){ if(typeof o[seg[i]]!=='object'||o[seg[i]]===null) o[seg[i]]={}; o=o[seg[i]]; }
+  const last=seg[seg.length-1];
+  if(data===null||data===undefined) delete o[last]; else o[last]=data;
+}
+function cloudMap(path,v){
+  const m={};
+  if(path==='rujukan') (v||[]).forEach(r=>{ if(r&&r.id) m[encK(r.id)]=r; });
+  else if(path==='akun') (v||[]).forEach(a=>{ if(a&&a.key) m[encK(a.key)]=a; });
+  else Object.keys(v||{}).forEach(id=>{ m[encK(id)]=Object.assign({},v[id],{_id:id}); });
+  return m;
+}
+// Kirim hanya field yang berubah (agar perubahan petugas dan RS pada rujukan yang sama tidak saling menimpa)
+function cloudPush(path,v){
+  const nm=cloudMap(path,v), cur=CLOUD.data[path]||{}, up={};
+  for(const ck in nm){
+    const nv=nm[ck], ov=cur[ck]||{};
+    for(const f in nv){
+      if(nv[f]===undefined||(nv[f]===null&&ov[f]===undefined)) continue;
+      if(JSON.stringify(nv[f])!==JSON.stringify(ov[f])) up[path+'/'+ck+'/'+f]=nv[f];
+    }
+    for(const f in ov){ if(!(f in nv)) up[path+'/'+ck+'/'+f]=null; }
+  }
+  if(path!=='rujukan') for(const ck in cur){ if(!(ck in nm)) up[path+'/'+ck]=null; } // rujukan tidak pernah dihapus
+  const keys=Object.keys(up); if(!keys.length) return;
+  keys.forEach(k=>setAt(CLOUD.data,'/'+k,up[k]));
+  fetch(FB()+'/.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(up)})
+    .then(r=>{ if(!r.ok) throw new Error(r.status); })
+    .catch(()=>{ toast('Gagal mengirim ke server. Periksa koneksi internet / aturan database.','err'); });
+}
+window.cloudHook=function(k,v){
+  if(!CLOUD.on||CLOUD.applying) return;
+  const path=CPATH()[k]; if(!path) return;
+  if(!CLOUD.ready){ CLOUD.dirty[path]=v; return; }
+  cloudPush(path,v);
+};
+function cloudRebuild(){
+  const D=JSON.parse(JSON.stringify(CLOUD.data||{})), L={};
+  CLOUD.applying=true;
+  state.rujukan=Object.values(D.rujukan||{}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  ['lap','rsloc'].forEach(n=>{ const o={}; Object.values(D[n]||{}).forEach(r=>{ const id=r._id; if(id==null) return; delete r._id; o[id]=r; }); L[n]=o; });
+  state.lap=L.lap; state.rloc=L.rsloc;
+  state.acc=Object.values(D.akun||{});
+  try{ localStorage.setItem(LS.rjk,JSON.stringify(state.rujukan)); localStorage.setItem(LS.lap,JSON.stringify(state.lap));
+       localStorage.setItem(LS.rloc,JSON.stringify(state.rloc)); localStorage.setItem(LS.acc,JSON.stringify(state.acc)); }catch(e){}
+  CLOUD.applying=false;
+  applyRsLoc(); renderDatalists();
+  if(!$('app').hidden){ autoPick(false); renderAll(); }
+}
+function cloudSchedule(){ clearTimeout(CLOUD.timer); CLOUD.timer=setTimeout(cloudRebuild,120); }
+function cloudStart(){
+  net();
+  let es; try{ es=new EventSource(FB()+'/.json'); }catch(e){ return; }
+  es.addEventListener('open',()=>{ CLOUD.ok=true; net(); });
+  es.addEventListener('error',()=>{ CLOUD.ok=false; net(); });
+  es.addEventListener('cancel',()=>{ CLOUD.ok=false; net(); toast('Server menolak akses. Periksa aturan (rules) Realtime Database.','err'); });
+  const onEv=patch=>ev=>{
+    let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(!m) return;
+    if(patch){ for(const k in (m.data||{})) setAt(CLOUD.data,(m.path==='/'?'':m.path)+'/'+k,m.data[k]); }
+    else setAt(CLOUD.data,m.path,m.data);
+    CLOUD.ok=true;
+    if(!CLOUD.ready){
+      CLOUD.ready=true;
+      Object.keys(CLOUD.dirty).forEach(pa=>cloudPush(pa,CLOUD.dirty[pa])); CLOUD.dirty={}; // perubahan saat offline
+      cloudRebuild(); tryRestore();
+    } else cloudSchedule();
+    net();
+  };
+  es.addEventListener('put',onEv(false)); es.addEventListener('patch',onEv(true));
+}
+function cloudDelRujukan(ids){
+  if(!CLOUD.on||!CLOUD.ready||!ids.length) return;
+  const up={}; ids.forEach(id=>{ up['rujukan/'+encK(id)]=null; setAt(CLOUD.data,'/rujukan/'+encK(id),null); });
+  fetch(FB()+'/.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(up)}).catch(()=>toast('Gagal menghapus di server.','err'));
+}
+function cloudGate(){
+  if(CLOUD.on&&!CLOUD.ready){ loginErr('Sedang menghubungkan ke server… tunggu beberapa detik lalu coba lagi.'); return false; }
+  return true;
+}
+function tryRestore(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem(SS));
+    if(s&&!state.session&&(s.role==='masy'||(s.role==='rs'&&state.acc.some(a=>a.key===s.key)))){ state.session=s; enterApp(); }
+  }catch(e){}
+}
+
+/* ============ LIVE ============ */
+window.addEventListener('storage',e=>{
+  if(e.key===LS.lap){ state.lap=jget(LS.lap,{}); autoPick(false); renderAll(); }
+  if(e.key===LS.rjk){
+    const before=state.rujukan.length; state.rujukan=jget(LS.rjk,[]); renderAll();
+    if(isRS()&&state.rujukan.length>before) toast('Rujukan baru masuk.','info');
+  }
+  if(e.key===LS.acc){ state.acc=jget(LS.acc,[]); renderDatalists(); }
+});
+function tick(){
+  const n=new Date();
+  $('clock').textContent=n.toLocaleTimeString('id-ID',{hour12:false}).replace(/\./g,':');
+  $('dateText').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · WIB';
+  document.querySelectorAll('.ago').forEach(el=>el.textContent=ago(+el.dataset.ts));
+  document.querySelectorAll('.wait').forEach(el=>el.textContent=dur(+el.dataset.ts));
+}
+setInterval(tick,1000);
+setInterval(()=>fetchHospitals(false),CACHE_MS);
+function net(){
+  const on=navigator.onLine, live=CLOUD.on?(CLOUD.ok&&on):on;
+  $('liveDot').classList.toggle('off',!live);
+  $('liveText').textContent=CLOUD.on?(live?'ONLINE':(on?'MENGHUBUNGKAN…':'OFFLINE')):(on?'MODE LOKAL':'OFFLINE');
+  const n=$('cloudNote'); if(n) n.textContent=CLOUD.on?(live?'Terhubung ke server: data dibagikan antar perangkat.':'Menghubungkan ke server…'):'Mode lokal: data hanya tersimpan di perangkat ini.';
+}
+window.addEventListener('online',()=>{ net(); fetchHospitals(false); }); window.addEventListener('offline',net);
+ 
+/* ============ INIT ============ */
+(function init(){
+  state.lap=jget(LS.lap,{}); state.rujukan=jget(LS.rjk,[]); state.cfg=Object.assign({sheet:''},jget(LS.cfg,{}));
+  state.acc=jget(LS.acc,[]); state.rloc=jget(LS.rloc,{});
+  state.dev=jget(LS.dev,null); if(!state.dev){ state.dev='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36); jset(LS.dev,state.dev); }
+  const c=jget(LS.hosp,null);
+  if(c&&Array.isArray(c.hosp)&&c.hosp.length){ state.hosp=c.hosp; applyRsLoc(); state.hospTs=c.ts; state.hospPos=c.pos; state.hospRadius=c.radius; state.hospSrc='osm'; }
+  net(); tick(); renderDatalists();
+  tryRestore();
+  if(CLOUD.on) cloudStart();
+  (async()=>{
+    try{ const p=await navigator.permissions.query({name:'geolocation'}); if(p.state==='granted') { useGPS(false); return; } }catch(e){}
+    fetchHospitals(false);
+  })();
+})();
+</script>
+</body>
+</html>
+ 
