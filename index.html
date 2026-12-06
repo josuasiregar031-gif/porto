@@ -523,7 +523,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   </div>
 
   <div class="stats rv">
-    <div class="stat"><strong data-n="7">0</strong><span data-i="st1">proyek web dan sistem</span></div>
+    <div class="stat"><strong data-n="9">0</strong><span data-i="st1">proyek web dan sistem</span></div>
     <div class="stat"><strong data-n="1">0</strong><span data-i="st2">paper riset</span></div>
     <div class="stat"><strong data-n="2">0</strong><span data-i="st3">kegiatan di luar kelas</span></div>
   </div>
@@ -642,7 +642,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 </div>
 
 <script>
-var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html";
+var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html",PARTIKEL_URL="partikel-gestur.html",BLUR_URL="gesture-blur.html";
 
 var T={
 id:{
@@ -735,7 +735,17 @@ var PROJECTS=[
   name:"Portal Thermal",
   tag:{id:"Interaksi tangan",en:"Hand interaction"},
   desc:{id:"Efek portal interaktif layar penuh yang dikendalikan dua tangan lewat kamera. Rentangkan dan lepaskan jari seperti ketapel untuk menembakkan balon, dan jentikkan jari untuk mengganti warna latar.",
-        en:"A fullscreen interactive portal effect controlled by two hands through the camera. Stretch and release your fingers like a slingshot to fire balloons, and snap to change the background color."}}
+        en:"A fullscreen interactive portal effect controlled by two hands through the camera. Stretch and release your fingers like a slingshot to fire balloons, and snap to change the background color."}},
+ {url:PARTIKEL_URL,tech:{id:["Three.js","MediaPipe Hands","Partikel"],en:["Three.js","MediaPipe Hands","Particles"]},
+  name:"Partikel Gestur Tangan",
+  tag:{id:"Interaksi tangan",en:"Hand interaction"},
+  desc:{id:"Delapan ribu partikel 3D yang berubah bentuk mengikuti gestur tangan di depan kamera: awan, hati, planet bercincin, dan tulisan. Buka tangan, kepal, satu jari, atau dua jari untuk berganti bentuk.",
+        en:"Eight thousand 3D particles morph with your hand gestures in front of the camera: a cloud, a heart, a ringed planet, and text. Open your hand, make a fist, or raise one or two fingers to switch shapes."}},
+ {url:BLUR_URL,tech:{id:["MediaPipe Hands","Canvas","JavaScript"],en:["MediaPipe Hands","Canvas","JavaScript"]},
+  name:"Gesture Blur Camera",
+  tag:{id:"Kamera gestur",en:"Gesture camera"},
+  desc:{id:"Kamera web yang memburamkan gambar saat kamu menunjukkan tanda peace (dua jari). Turunkan tangan dan gambar kembali jelas, tanpa tombol sama sekali.",
+        en:"A webcam view that blurs the picture when you show a peace sign. Lower your hand and the image is sharp again, with no buttons at all."}}
 ];
 
 var SK=["HTML","CSS","JavaScript","Python","PyTorch","Firebase","Three.js","MediaPipe","Apps Script","Computer vision","Vision Transformer","Histopathology","Geolocation"];
