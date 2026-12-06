@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#02030a;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#dfe6ff}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+ 
+  /* petunjuk awal (hilang setelah klik pertama) */
+  #hint{position:fixed;left:0;right:0;bottom:7vh;text-align:center;font-size:.72rem;letter-spacing:.42em;text-transform:uppercase;
+    color:rgba(190,205,255,.55);animation:breathe 3.2s ease-in-out infinite;transition:opacity 1s;pointer-events:none}
+  #hint.gone{opacity:0;animation:none}
+  @keyframes breathe{0%,100%{opacity:.25}50%{opacity:.8}}
+ 
+  /* teks jawaban (mati secara default, aktifkan di pengaturan) */
+  #cap{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);max-width:min(760px,88vw);text-align:center;
+    font-weight:300;font-size:1.25rem;line-height:1.5;letter-spacing:.03em;color:rgba(230,236,255,.9);
+    text-shadow:0 0 24px rgba(120,140,255,.6);opacity:0;transition:opacity .6s;pointer-events:none}
+  #cap.show{opacity:1}
+ 
+  /* bilah perintah ketik (tombol / atau Enter) */
+  #cmd{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:min(560px,86vw);display:none;
+    background:rgba(8,10,28,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(150,170,255,.3);border-radius:999px;padding:13px 22px;color:#eaf0ff;font-size:.95rem;outline:none;text-align:center;
+    box-shadow:0 0 40px rgba(110,100,255,.25)}
+  #cmd:focus{border-color:rgba(190,170,255,.7)}
+ 
+  /* ikon pengaturan tersembunyi (muncul saat mouse di pojok kanan atas) */
+  #gear{position:fixed;top:0;right:0;width:64px;height:64px;border:0;background:transparent;color:#cfd8ff;cursor:pointer;opacity:0;transition:opacity .4s;display:grid;place-items:center}
+  #gear:hover{opacity:.7}
+ 
+  #toast{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.4s;
+    background:rgba(10,12,32,.82);border:1px solid rgba(160,170,255,.35);color:#e6ebff;padding:11px 18px;border-radius:999px;font-size:.8rem;letter-spacing:.03em;
+    z-index:20;display:flex;gap:14px;align-items:center;backdrop-filter:blur(12px)}
+  #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #toast a{display:none;color:#0a0a1f;background:linear-gradient(135deg,#c9b8ff,#8fb4ff);padding:5px 14px;border-radius:999px;text-decoration:none;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  #toast a.on{display:inline-block}
+ 
+  /* pengaturan */
+  dialog{margin:auto;width:min(520px,92vw);background:rgba(8,10,26,.94);color:#dfe6ff;border:1px solid rgba(150,160,255,.25);border-radius:22px;padding:24px;box-shadow:0 30px 100px rgba(60,40,160,.5)}
+  dialog::backdrop{background:rgba(0,0,8,.7);backdrop-filter:blur(6px)}
+  dialog h3{font-weight:300;letter-spacing:.35em;text-transform:uppercase;font-size:.95rem;color:#b9c4ff;margin-bottom:16px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+  .field label{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:#8793c8}
+  dialog input[type=text],dialog input[type=password],dialog textarea{width:100%;background:rgba(0,0,0,.4);border:1px solid rgba(150,160,255,.22);color:#eaf0ff;border-radius:12px;padding:10px 13px;font-size:.88rem;outline:none;font-family:inherit}
+  dialog textarea{min-height:76px;resize:vertical}
+  dialog select{width:100%;background:rgba(0,0,0,.4);border:1px solid rgba(150,160,255,.22);color:#eaf0ff;border-radius:12px;padding:10px 13px;font-size:.88rem;outline:none;font-family:inherit}
+  dialog select option{background:#0b0d22;color:#eaf0ff}
+  dialog input:focus,dialog textarea:focus{border-color:#9d8bff}
+  .sw{display:flex;align-items:center;gap:10px;font-size:.82rem;margin:7px 0;cursor:pointer}
+  .sw input{accent-color:#9d8bff;width:16px;height:16px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .btn{padding:9px 16px;border-radius:999px;border:1px solid rgba(150,160,255,.3);background:transparent;color:#cdd6ff;cursor:pointer;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-family:inherit}
+  .btn:hover{background:rgba(150,160,255,.12)}
+  .btn.main{background:linear-gradient(135deg,#a894ff,#6f9bff);color:#0a0a1f;border-color:transparent;font-weight:600}
+  .note{font-size:.7rem;color:#8590c0;line-height:1.7;margin-top:14px}
+  .note b{color:#b9c4ff}
+  code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-size:.74rem}
+</style>
+</head>
+<body><a href="index.html" style="position:fixed;top:10px;left:10px;z-index:99999;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(20,17,42,.85);border:1px solid #5b4fa8;border-radius:99px;padding:7px 14px;text-decoration:none">← Portofolio</a>
+ 
+<canvas id="sky"></canvas>
+<div id="hint">klik di mana saja untuk mengaktifkan suara</div>
+<div id="cap"></div>
+<input id="cmd" type="text" placeholder="ketik perintah, lalu Enter" autocomplete="off">
+<button id="gear" aria-label="Pengaturan">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+</button>
+<div id="toast"><span id="toastTxt"></span><a id="toastLink" target="_blank" rel="noopener">Buka</a></div>
+ 
+<dialog id="dlg">
+  <h3>Pengaturan</h3>
+  <div class="field">
+    <label for="contacts">Kontak WhatsApp (satu per baris: nama=nomor)</label>
+    <textarea id="contacts" placeholder="mama=081234567890&#10;budi=6281234567892"></textarea>
+  </div>
+  <div class="field">
+    <label for="provider">Otak AI untuk ngobrol bebas</label>
+    <select id="provider">
+      <option value="gemini">Gemini (Google, ada kuota gratis)</option>
+      <option value="claude">Claude (Anthropic, berbayar)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="apikey">API key</label>
+    <input type="password" id="apikey" placeholder="AIza… (Gemini) atau sk-ant-… (Claude)">
+  </div>
+  <div class="field">
+    <label for="aimodel">Nama model (kosongkan untuk bawaan)</label>
+    <input type="text" id="aimodel" placeholder="gemini-flash-latest atau claude-haiku-4-5-20251001">
+  </div>
+  <div class="field">
+    <label for="token">Token PC Helper (opsional, dari jarvis_server.py)</label>
+    <input type="password" id="token" placeholder="tempel token di sini">
+  </div>
+  <label class="sw"><input type="checkbox" id="autoToggle"> Mikrofon aktif otomatis saat halaman dibuka</label>
+  <label class="sw"><input type="checkbox" id="wakeToggle"> Wajib ucapkan “Jarvis” sebelum perintah</label>
+  <label class="sw"><input type="checkbox" id="capToggle"> Tampilkan teks jawaban di layar</label>
+  <div class="btns">
+    <button class="btn main" id="btnSave" type="button">Simpan</button>
+    <button class="btn" id="btnPing" type="button">Tes koneksi laptop</button>
+    <button class="btn" id="btnClose" type="button">Tutup</button>
+  </div>
+  <p class="note">
+    <b>Kontrol:</b> klik = mikrofon on/off · <code>S</code> = pengaturan · <code>/</code> atau <code>Enter</code> = ketik perintah · <code>Spasi</code> = mikrofon on/off<br>
+    <b>Pop-up:</b> klik ikon pop-up di address bar Chrome, pilih “Selalu izinkan” agar suara bisa membuka tab baru.<br>
+    <b>Kontrol laptop &amp; kirim WA otomatis:</b> jalankan <code>python jarvis_server.py</code> lalu isi tokennya di sini.
+  </p>
+</dialog>
+ 
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
+};
+ 
+/* =====================================================================
+   NOTIFIKASI & TEKS
+   ===================================================================== */
+let toastTimer;
+function notify(text,url){
+  $('toastTxt').textContent=text;
+  const a=$('toastLink'); if(url){a.href=url;a.classList.add('on')}else a.classList.remove('on');
+  $('toast').classList.add('show'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),url?12000:5000);
+}
+let capTimer;
+function setCap(text){
+  if(!$('capToggle').checked) return;
+  const c=$('cap'); c.textContent=text; c.classList.add('show');
+  clearTimeout(capTimer); capTimer=setTimeout(()=>c.classList.remove('show'),Math.max(3500,text.length*70));
+}
+const userSay = t => setCap('“'+t+'”');
+ 
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let speaking=false, thinking=false, recRunning=false, wantListen=false, activeUntil=0;
+let mode='idle';
+const refreshMode=()=>{ mode = speaking?'speaking' : thinking?'thinking' : recRunning?'listening' : 'idle'; };
+ 
+/* =====================================================================
+   GALAXY
+   ===================================================================== */
+const cv=$('sky'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const neb=document.createElement('canvas'), nctx=neb.getContext('2d');
+ 
+function buildNebula(){
+  neb.width=Math.ceil(W*1.3/2); neb.height=Math.ceil(H*1.3/2);
+  nctx.clearRect(0,0,neb.width,neb.height); nctx.globalCompositeOperation='lighter';
+  const blobs=[[.28,.35,.55,'90,60,210',.24],[.78,.28,.5,'40,110,230',.20],[.55,.78,.6,'210,60,170',.17],
+               [.12,.82,.42,'30,170,200',.13],[.92,.88,.45,'120,70,230',.15],[.5,.2,.35,'150,90,255',.10]];
+  const M=Math.max(neb.width,neb.height);
+  blobs.forEach(([x,y,r,c,a])=>{
+    const g=nctx.createRadialGradient(x*neb.width,y*neb.height,0,x*neb.width,y*neb.height,r*M);
+    g.addColorStop(0,'rgba('+c+','+a+')'); g.addColorStop(1,'rgba('+c+',0)');
+    nctx.fillStyle=g; nctx.fillRect(0,0,neb.width,neb.height);
+  });
+}
+function fit(){
+  DPR=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); buildNebula();
+}
+window.addEventListener('resize',fit); fit();
+ 
+/* --- bintang latar --- */
+const NS=720, sx=new Float32Array(NS), sy=new Float32Array(NS), sz=new Float32Array(NS), sp=new Float32Array(NS), ss=new Float32Array(NS);
+for(let i=0;i<NS;i++){ sx[i]=Math.random(); sy[i]=Math.random(); sz[i]=.2+Math.random()*.8; sp[i]=Math.random(); ss[i]=.6+Math.random()*1.6*sz[i]; }
+const STAR_COL=['#ffffff','#bcd0ff','#ffd9b0'], STAR_CUT=[Math.floor(NS*.7),Math.floor(NS*.86),NS];
+ 
+/* --- galaksi spiral --- */
+const NP=7200, ARMS=4, B=16;
+const pr=new Float32Array(NP), pa=new Float32Array(NP), ps=new Float32Array(NP), po=new Float32Array(NP);
+const stops=[[0,[255,238,196]],[.14,[255,196,128]],[.4,[140,172,255]],[.7,[176,124,255]],[1,[255,128,206]]];
+function palAt(t){
+  for(let i=0;i<stops.length-1;i++){
+    const [t0,c0]=stops[i],[t1,c1]=stops[i+1];
+    if(t<=t1){ const k=(t-t0)/(t1-t0); return c0.map((v,j)=>Math.round(v+(c1[j]-v)*k)); }
+  }
+  return stops[stops.length-1][1];
+}
+const pal=[]; for(let b=0;b<B;b++){ const c=palAt(b/(B-1)); pal.push('rgb('+c[0]+','+c[1]+','+c[2]+')'); }
+const bucketOf=new Uint8Array(NP), bcount=new Int32Array(B);
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+for(let i=0;i<NP;i++){
+  const r=Math.pow(Math.random(),1.25);
+  const arm=i%ARMS;
+  const theta=arm/ARMS*6.2832 + r*5.6 + gauss()*(0.55-r*0.32);
+  pr[i]=r*(0.92+gauss()*0.06); pa[i]=theta; po[i]=1/(0.32+r);
+  ps[i]=.7+Math.random()*1.5*(1-r*.45);
+  const b=Math.max(0,Math.min(B-1,Math.round(r*(B-1)+gauss()*2.4)));
+  bucketOf[i]=b; bcount[b]++;
+}
+const bidx=[]; for(let b=0;b<B;b++) bidx.push(new Int32Array(bcount[b]));
+{ const fillc=new Int32Array(B); for(let i=0;i<NP;i++){ const b=bucketOf[i]; bidx[b][fillc[b]++]=i; } }
+ 
+/* --- kondisi animasi --- */
+const TARGET={ idle:{spin:.22,amp:.05,scale:1,glow:.55}, listening:{spin:.55,amp:.30,scale:1.04,glow:.8},
+               speaking:{spin:.85,amp:.95,scale:1.02,glow:1}, thinking:{spin:2.4,amp:.2,scale:.9,glow:.9} };
+let spin=.22, amp=.05, sc=1, glow=.55, rot=0, T=0, last=0, mx=0, my=0, tmx=0, tmy=0;
+const ripples=[]; let rippleAcc=0;
+const shooters=[]; let shootAcc=4;
+window.addEventListener('pointermove',e=>{ tmx=e.clientX/W-.5; tmy=e.clientY/H-.5; });
+ 
+const TILT=0.5, ANG=-0.36, CA=Math.cos(ANG), SA=Math.sin(ANG);
+ 
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||.016); last=ts; T+=dt;
+  const tg=TARGET[mode], k=1-Math.pow(.02,dt);   // penghalusan
+  spin+=(tg.spin-spin)*k; amp+=(tg.amp-amp)*k; sc+=(tg.scale-sc)*k; glow+=(tg.glow-glow)*k;
+  mx+=(tmx-mx)*k*.5; my+=(tmy-my)*k*.5; rot+=dt*spin;
+  const jit = mode==='speaking' ? 0.6+0.4*Math.random() : 1;
+ 
+  // --- latar ---
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+  ctx.fillStyle='#02030a'; ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.95;
+  ctx.drawImage(neb,-W*.15+Math.sin(T*.05)*W*.025-mx*30,-H*.15+Math.cos(T*.04)*H*.025-my*30,W*1.3,H*1.3);
+ 
+  // --- bintang ---
+  ctx.globalCompositeOperation='lighter';
+  let grp=0; ctx.fillStyle=STAR_COL[0];
+  for(let i=0;i<NS;i++){
+    if(i>=STAR_CUT[grp]){ grp++; ctx.fillStyle=STAR_COL[grp]; }
+    let x=(sx[i]*W+T*sz[i]*3-mx*sz[i]*40)%W; if(x<0) x+=W;
+    const y=sy[i]*H-my*sz[i]*40;
+    const tw=.5+.5*Math.sin(T*(.8+sp[i]*2)+sp[i]*40);
+    ctx.globalAlpha=(.18+.82*tw)*sz[i];
+    ctx.fillRect(x,y,ss[i],ss[i]);
+  }
+ 
+  // --- bintang jatuh ---
+  shootAcc-=dt;
+  if(shootAcc<=0){ shootAcc=3+Math.random()*6;
+    shooters.push({x:Math.random()*W*.8,y:Math.random()*H*.45,vx:W*(.5+Math.random()*.4),vy:H*(.18+Math.random()*.2),life:0}); }
+  for(let i=shooters.length-1;i>=0;i--){
+    const s=shooters[i]; s.life+=dt; s.x+=s.vx*dt; s.y+=s.vy*dt;
+    if(s.life>.9){ shooters.splice(i,1); continue; }
+    const a=1-s.life/.9, tx=s.x-s.vx*.09, ty=s.y-s.vy*.09;
+    const g=ctx.createLinearGradient(s.x,s.y,tx,ty);
+    g.addColorStop(0,'rgba(255,255,255,'+a+')'); g.addColorStop(1,'rgba(160,180,255,0)');
+    ctx.globalAlpha=1; ctx.strokeStyle=g; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(tx,ty); ctx.stroke();
+  }
+ 
+  // --- galaksi ---
+  const cx=W/2+mx*16, cy=H/2+my*12, Rg=Math.min(W,H)*.44*sc;
+ 
+  // halo cakram
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(ANG); ctx.scale(1,TILT);
+  let g=ctx.createRadialGradient(0,0,0,0,0,Rg*1.15);
+  g.addColorStop(0,'rgba(190,160,255,'+(.22*glow)+')'); g.addColorStop(.5,'rgba(110,100,255,'+(.08*glow)+')'); g.addColorStop(1,'rgba(60,60,200,0)');
+  ctx.globalAlpha=1; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,Rg*1.15,0,6.2832); ctx.fill();
+  ctx.restore();
+ 
+  // partikel
+  const wsp = mode==='speaking'?9 : mode==='listening'?3.5 : mode==='thinking'?5 : 1.2;
+  const sizeK = W>1400?1.25:1;
+  for(let b=0;b<B;b++){
+    ctx.fillStyle=pal[b]; ctx.globalAlpha=Math.min(1,(.42+.3*glow)*(b<3?1.15:1));
+    const arr=bidx[b];
+    for(let n=0;n<arr.length;n++){
+      const i=arr[n], r=pr[i];
+      const ang=pa[i]+rot*po[i];
+      const rr=r*Rg*(1+amp*jit*.075*Math.sin(r*17-T*wsp));
+      const ex=Math.cos(ang)*rr, ey=Math.sin(ang)*rr*TILT;
+      const s=ps[i]*sizeK;
+      ctx.fillRect(cx+ex*CA-ey*SA-s/2, cy+ex*SA+ey*CA-s/2, s, s);
+    }
+  }
+ 
+  // riak suara
+  rippleAcc-=dt;
+  const gap = mode==='speaking'?.42 : mode==='listening'?1.3 : mode==='thinking'?.9 : 0;
+  if(gap && rippleAcc<=0){ rippleAcc=gap; ripples.push({r:Rg*.08}); }
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(ANG); ctx.scale(1,TILT);
+  for(let i=ripples.length-1;i>=0;i--){
+    const p=ripples[i]; p.r+=dt*Rg*(mode==='speaking'?.9:.5);
+    if(p.r>Rg*1.1){ ripples.splice(i,1); continue; }
+    ctx.globalAlpha=Math.max(0,.42*(1-p.r/(Rg*1.1))); ctx.strokeStyle='rgb(176,190,255)'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.arc(0,0,p.r,0,6.2832); ctx.stroke();
+  }
+  ctx.restore();
+ 
+  // inti
+  const pulse=1+.06*Math.sin(T*2)+(mode==='listening'?.08*Math.sin(T*6):0)+(mode==='speaking'?.14*jit*amp:0);
+  const cr=Rg*.26*pulse;
+  g=ctx.createRadialGradient(cx,cy,0,cx,cy,cr);
+  g.addColorStop(0,'rgba(255,250,232,'+(.95*glow+.05)+')'); g.addColorStop(.25,'rgba(255,214,150,'+(.6*glow)+')');
+  g.addColorStop(.6,'rgba(190,150,255,'+(.22*glow)+')'); g.addColorStop(1,'rgba(120,100,255,0)');
+  ctx.globalAlpha=1; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,cr,0,6.2832); ctx.fill();
+ 
+  ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+ 
+/* =====================================================================
+   PENGATURAN
+   ===================================================================== */
+function getContacts(){
+  const map={};
+  $('contacts').value.split('\n').forEach(l=>{
+    const i=l.indexOf('='); if(i<1) return;
+    const n=l.slice(0,i).trim().toLowerCase(), v=l.slice(i+1).replace(/\D/g,'').replace(/^0/,'62');
+    if(n&&v) map[n]=v;
+  });
+  return map;
+}
+$('contacts').value=store.get('jv_contacts','');
+$('apikey').value=store.get('jv_key','');
+$('provider').value=store.get('jv_provider','gemini');
+$('aimodel').value=store.get('jv_model','');
+$('token').value=store.get('jv_token','');
+$('wakeToggle').checked=store.get('jv_wake','0')==='1';
+$('autoToggle').checked=store.get('jv_auto','1')==='1';
+$('capToggle').checked=store.get('jv_cap','1')==='1';   // teks "apa yang kudengar" + jawaban tampil sebentar (bisa dimatikan di Pengaturan)
+ 
+$('gear').onclick=e=>{ e.stopPropagation(); $('dlg').showModal(); };
+$('btnClose').onclick=()=>$('dlg').close();
+$('btnSave').onclick=()=>{
+  store.set('jv_contacts',$('contacts').value);
+  store.set('jv_key',$('apikey').value.trim());
+  store.set('jv_provider',$('provider').value);
+  store.set('jv_model',$('aimodel').value.trim());
+  store.set('jv_token',$('token').value.trim());
+  store.set('jv_wake',$('wakeToggle').checked?'1':'0');
+  store.set('jv_auto',$('autoToggle').checked?'1':'0');
+  store.set('jv_cap',$('capToggle').checked?'1':'0');
+  pcPing(); $('dlg').close(); notify('Pengaturan disimpan');
+};
+$('btnPing').onclick=async()=>{
+  store.set('jv_token',$('token').value.trim());
+  notify((await pcPing())?'PC Helper terhubung':'PC Helper tidak terhubung. Cek jarvis_server.py dan token.');
+};
+ 
+/* =====================================================================
+   PC HELPER (opsional)
+   ===================================================================== */
+const PC_URL=location.port==='8765'?'/do':'http://127.0.0.1:8765/do';
+if(window.JV_TOKEN){ store.set('jv_token',window.JV_TOKEN); $('token').value=window.JV_TOKEN; }   // token otomatis dari PC Helper
+let pcOK=false, pending=null;
+async function pc(action,params={}){
+  const token=store.get('jv_token','').trim();
+  if(!token) throw new Error('Token belum diisi di Pengaturan');
+  const r=await fetch(PC_URL,{method:'POST',headers:{'content-type':'application/json','x-token':token},body:JSON.stringify({action,...params})});
+  const d=await r.json();
+  if(!r.ok||d.error) throw new Error(d.error||r.status);
+  return d;
+}
+async function pcPing(){ try{await pc('ping');pcOK=true}catch{pcOK=false} return pcOK; }
+const helper=async()=>pcOK||await pcPing();
+const NO_HELPER='Fitur ini butuh PC Helper. Jalankan jarvis_server.py di laptop, lalu isi token di Pengaturan.';
+async function pcDo(action,params,okMsg){
+  if(!(await helper())){ say(NO_HELPER); return; }
+  try{ const d=await pc(action,params); say(okMsg||d.msg); }
+  catch(e){ say('Gagal: '+e.message); }
+}
+window.addEventListener('load',()=>{ if(store.get('jv_token','')) pcPing(); });
+setInterval(()=>{ if(!pcOK&&store.get('jv_token','')) pcPing(); },5000);   // sambung otomatis begitu PC Helper menyala
+ 
+/* =====================================================================
+   SUARA KELUAR
+   ===================================================================== */
+function pickVoice(){
+  const v=speechSynthesis.getVoices();
+  return v.find(x=>x.lang==='id-ID')||v.find(x=>x.lang.startsWith('id'))||null;
+}
+speechSynthesis.onvoiceschanged=pickVoice;
+/* suara Windows lewat PC Helper: dipakai kalau browser belum mengizinkan suara tanpa klik */
+async function serverSpeak(text){
+  if(!(await helper())){ if(wantListen) startRec(); return; }
+  speaking=true; refreshMode(); stopRec(true);
+  try{ await pc('speak',{teks:text}); }catch{}
+  speaking=false; refreshMode(); if(wantListen) startRec();
+}
+function say(text){
+  setCap(text);
+  if(!('speechSynthesis' in window)){ serverSpeak(text); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='id-ID'; u.rate=1.02;
+  const v=pickVoice(); if(v) u.voice=v;
+  u.onstart=()=>{speaking=true;refreshMode();stopRec(true)};
+  u.onend=()=>{speaking=false;refreshMode();if(wantListen)startRec()};
+  u.onerror=e=>{
+    if(e.error==='canceled'||e.error==='interrupted') return;
+    speaking=false; refreshMode();
+    if(e.error==='not-allowed'||e.error==='synthesis-failed') serverSpeak(text);
+    else if(wantListen) startRec();
+  };
+  speechSynthesis.speak(u);
+}
+ 
+/* =====================================================================
+   SUARA MASUK
+   ===================================================================== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, restartDelay=300, netWarned=false;
+const WAKE='jarvis';
+ 
+function startRec(){
+  if(!SR||recRunning||speaking) return;
+  if(!rec){
+    rec=new SR(); rec.lang='id-ID'; rec.continuous=true; rec.interimResults=false;
+    rec.onstart=()=>{recRunning=true;refreshMode()};
+    rec.onend=()=>{recRunning=false;refreshMode();if(wantListen&&!speaking)setTimeout(startRec,restartDelay)};
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+        wantListen=false; refreshMode();
+        notify('Izin mikrofon ditolak. Klik ikon gembok di address bar lalu izinkan mikrofon.');
+      }else if(e.error==='network'){
+        restartDelay=3000;
+        if(!netWarned){ netWarned=true; notify('Pengenalan suara butuh internet (layanan Google). Cek koneksimu.'); }
+      }else if(e.error!=='no-speech'&&e.error!=='aborted'){
+        restartDelay=Math.min(restartDelay*2,4000);
+      }
+    };
+    rec.onresult=ev=>{
+      restartDelay=300;
+      for(let i=ev.resultIndex;i<ev.results.length;i++)
+        if(ev.results[i].isFinal) heard(ev.results[i][0].transcript);
+    };
+  }
+  try{rec.start()}catch{}
+}
+function stopRec(keepWant){ if(!keepWant) wantListen=false; try{rec&&rec.stop()}catch{} }
+const greeting=()=>$('wakeToggle').checked?'Jarvis siap. Ucapkan Jarvis lalu perintahmu.':'Jarvis siap. Langsung bicara saja.';
+function beginListening(silent){
+  if(!SR){ notify('Browser ini tidak mendukung pengenalan suara. Gunakan Chrome atau Edge.'); return; }
+  wantListen=true; refreshMode(); startRec();
+  if(!silent) say(greeting());
+}
+function endListening(){ stopRec(); refreshMode(); }
+const toggleListening=()=>wantListen?endListening():beginListening(false);
+ 
+/* klik pertama = aktifkan suara; klik berikutnya = mikrofon on/off */
+let gestured=false;
+document.addEventListener('click',e=>{
+  if(e.target.closest('dialog,input,textarea,button,label,a')) return;
+  if(!gestured){
+    gestured=true; $('hint').classList.add('gone');
+    if(wantListen) say(greeting()); else beginListening(false);
+    return;
+  }
+  toggleListening();
+});
+/* mikrofon otomatis: minta izin sendiri lalu terus mendengarkan tanpa klik */
+async function autoMic(){
+  if(location.port==='8765') $('hint').classList.add('gone');   // dibuka lewat PC Helper: tidak perlu klik
+  if(!$('autoToggle').checked||!SR) return;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    s.getTracks().forEach(t=>t.stop());
+  }catch(e){
+    notify('Izinkan mikrofon pada kotak izin browser (cukup sekali), lalu muat ulang halaman.');
+    return;
+  }
+  beginListening(true);
+}
+window.addEventListener('load',()=>setTimeout(autoMic,500));
+setInterval(()=>{ if(wantListen&&!recRunning&&!speaking) startRec(); },4000);   // jaga agar mikrofon tidak mati sendiri
+ 
+/* keyboard: S = pengaturan, / atau Enter = ketik perintah, Spasi = mic */
+function openCmd(){ const c=$('cmd'); c.style.display='block'; c.value=''; c.focus(); }
+function closeCmd(){ const c=$('cmd'); c.style.display='none'; c.blur(); }
+$('cmd').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const v=$('cmd').value.trim(); closeCmd();
+    if(v){ userSay(v); run(norm(v).replace(new RegExp('^'+WAKE+'\\s*'),'')); }
+  }
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeCmd(); return; }
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('dlg').open) return;
+  if(e.key==='s'||e.key==='S'){ e.preventDefault(); $('dlg').showModal(); }
+  else if(e.key==='/'||e.key==='Enter'){ e.preventDefault(); openCmd(); }
+  else if(e.key===' '){ e.preventDefault(); gestured=true; $('hint').classList.add('gone'); toggleListening(); }
+});
+ 
+const norm=t=>t.toLowerCase().replace(/[.,!?]/g,'').trim();
+ 
+function heard(raw){
+  let t=norm(raw); if(!t) return;
+  const now=Date.now();
+  if(t.includes(WAKE)){
+    t=t.split(WAKE).slice(1).join(' ').trim(); activeUntil=now+25000;
+    if(!t){ userSay(raw); say('Ya, ada yang bisa dibantu?'); return; }
+  }else if($('wakeToggle').checked&&now>activeUntil){ return; }
+  else activeUntil=now+25000;
+  userSay(raw); run(t);
+}
+ 
+/* =====================================================================
+   WEBSITE
+   ===================================================================== */
+const SITES={
+  whatsapp:'https://web.whatsapp.com',wa:'https://web.whatsapp.com',youtube:'https://www.youtube.com',google:'https://www.google.com',
+  gmail:'https://mail.google.com',maps:'https://maps.google.com',github:'https://github.com',instagram:'https://www.instagram.com',
+  facebook:'https://www.facebook.com',tiktok:'https://www.tiktok.com',twitter:'https://x.com',x:'https://x.com',
+  spotify:'https://open.spotify.com',netflix:'https://www.netflix.com',claude:'https://claude.ai',chatgpt:'https://chatgpt.com',
+  tokopedia:'https://www.tokopedia.com',shopee:'https://shopee.co.id',drive:'https://drive.google.com',translate:'https://translate.google.com',
+  telegram:'https://web.telegram.org',linkedin:'https://www.linkedin.com',pinterest:'https://www.pinterest.com',reddit:'https://www.reddit.com',
+  twitch:'https://www.twitch.tv',discord:'https://discord.com/app',canva:'https://www.canva.com',figma:'https://www.figma.com',
+  notion:'https://www.notion.so',wikipedia:'https://id.wikipedia.org',detik:'https://www.detik.com',kompas:'https://www.kompas.com',
+  traveloka:'https://www.traveloka.com',bukalapak:'https://www.bukalapak.com',gojek:'https://www.gojek.com',grab:'https://www.grab.com',
+  outlook:'https://outlook.live.com',kalender:'https://calendar.google.com',calendar:'https://calendar.google.com',
+  docs:'https://docs.google.com',sheets:'https://sheets.google.com',slides:'https://slides.google.com',
+  stackoverflow:'https://stackoverflow.com',telkomuniversity:'https://telkomuniversity.ac.id'
+};
+function openUrl(url){
+  if(pcOK){ pc('open',{target:url}).catch(()=>window.open(url,'_blank')); return true; }   // lewat laptop: tidak diblokir pop-up
+  const w=window.open(url,'_blank');
+  if(!w) notify('Browser memblokir tab baru. Klik untuk membuka.',url);
+  return !!w;
+}
+ 
+/* =====================================================================
+   WHATSAPP
+   ===================================================================== */
+function resolveNumber(nama){
+  nama=(nama||'').trim().toLowerCase();
+  const c=getContacts(); if(c[nama]) return c[nama];
+  if(/^[\d\s+\-]{8,}$/.test(nama)){ let d=nama.replace(/\D/g,''); if(d.startsWith('0')) d='62'+d.slice(1); return d; }
+  return null;
+}
+async function waOpen(){
+  if(await helper()) return pcDo('wa_open',{},'Membuka WhatsApp.');
+  openUrl('https://web.whatsapp.com'); say('Membuka WhatsApp Web.');
+}
+async function waChat(nama){
+  nama=(nama||'').trim();
+  if(await helper()) return pcDo('wa_chat',{nama},'Chat '+nama+' dibuka.');
+  const no=resolveNumber(nama);
+  if(no){ openUrl('https://wa.me/'+no); say('Membuka chat '+nama+'.'); }
+  else { openUrl('https://web.whatsapp.com'); say('Nomor '+nama+' belum kusimpan, jadi kubuka WhatsApp Web. Cari chat-nya di sana.'); }
+}
+async function waSend(nama,pesan){
+  nama=(nama||'').trim(); pesan=(pesan||'').trim();
+  if(!nama||!pesan){ say('Sebutkan kontak dan pesannya.'); return; }
+  const no=resolveNumber(nama);
+  if(!no){ say('Kontak '+nama+' belum ada. Tambahkan di Pengaturan atau sebutkan nomornya.'); return; }
+  if(await helper()){
+    say('Mengirim pesan ke '+nama+'. Jangan sentuh keyboard dan mouse dulu.');
+    return pcDo('wa_send',{nomor:no,pesan},'Pesan untuk '+nama+' terkirim.');
+  }
+  openUrl('https://wa.me/'+no+'?text='+encodeURIComponent(pesan));
+  say('Chat '+nama+' terbuka dengan pesan sudah terisi. Tinggal tekan kirim.');
+}
+async function waReply(pesan,nama){
+  pesan=(pesan||'').trim(); nama=(nama||'').trim();
+  if(!pesan){ say('Mau membalas apa?'); return; }
+  if(await helper()){
+    say('Membalas. Jangan sentuh keyboard dan mouse dulu.');
+    return pcDo('wa_reply',{pesan,nama},'Balasan terkirim.');
+  }
+  const no=resolveNumber(nama);
+  if(no){ openUrl('https://wa.me/'+no+'?text='+encodeURIComponent(pesan)); say('Chat terbuka dengan balasan sudah terisi. Tinggal tekan kirim.'); return; }
+  try{await navigator.clipboard.writeText(pesan)}catch{}
+  openUrl('https://web.whatsapp.com');
+  say('WhatsApp Web kubuka dan balasanmu sudah disalin. Buka chat-nya, tempel dengan Ctrl V, lalu kirim.');
+}
+ 
+/* =====================================================================
+   PERINTAH
+   ===================================================================== */
+const KEYMAP={spasi:'space',hapus:'backspace',windows:'win',kontrol:'ctrl',escape:'esc',atas:'up',bawah:'down',kiri:'left',kanan:'right'};
+ 
+async function bukaNama(raw){
+  let nama=raw.trim(), web=false, app=false, mm;
+  if((mm=nama.match(/^(?:drive|disk|local disk|harddisk)\s+([a-z])$/))) return pcDo('open',{target:mm[1].toUpperCase()+':\\'});
+  if((mm=nama.match(/^(website|situs|web)\s+(.+)/))){web=true;nama=mm[2];}
+  else if((mm=nama.match(/^(folder|file|berkas|dokumen)\s+(.+)/))) return pcDo('find',{nama:mm[2],tipe:mm[1]==='folder'?'folder':'file'});
+  else if((mm=nama.match(/^(aplikasi|program)\s+(.+)/))){app=true;nama=mm[2];}
+  const key=nama.replace(/\s+/g,'');
+  if(!app&&SITES[key]){ openUrl(SITES[key]); say('Membuka '+nama+'.'); return; }
+  if(!app&&/^[\w-]+(\.[\w-]+)+$/.test(key)){ openUrl('https://'+key); say('Membuka '+key+'.'); return; }
+  if(!web&&await helper()){ await pcDo('open',{target:nama}); return; }
+  openUrl('https://duckduckgo.com/?q=%21ducky+'+encodeURIComponent(nama));
+  say('Mencari dan membuka '+nama+' di web.');
+}
+ 
+/* =====================================================================
+   KALKULATOR SUARA: "1 dikali 345", "dua puluh ditambah lima", "20 persen dari 500"
+   ===================================================================== */
+const ANGKA_KATA=new Set(['nol','kosong','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas','belas','puluh','seratus','ratus','seribu','ribu','juta']);
+function kataKeAngka(ws){
+  const d={nol:0,kosong:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9};
+  let total=0,sub=0,cur=0;
+  for(const w of ws){
+    if(w in d) cur=d[w];
+    else if(w==='sepuluh') sub+=10;
+    else if(w==='sebelas') sub+=11;
+    else if(w==='seratus') sub+=100;
+    else if(w==='seribu') total+=1000;
+    else if(w==='belas'){ sub+=10+cur; cur=0; }
+    else if(w==='puluh'){ sub+=cur*10; cur=0; }
+    else if(w==='ratus'){ sub+=cur*100; cur=0; }
+    else if(w==='ribu'){ total+=((sub+cur)||1)*1000; sub=0; cur=0; }
+    else if(w==='juta'){ total+=((sub+cur)||1)*1000000; sub=0; cur=0; }
+  }
+  return total+sub+cur;
+}
+function kataKeDigit(s){
+  const out=[]; let run=[];
+  const flush=()=>{ if(run.length){ out.push(String(kataKeAngka(run))); run=[]; } };
+  for(const w of s.split(/\s+/)){ if(ANGKA_KATA.has(w)) run.push(w); else { flush(); out.push(w); } }
+  flush(); return out.join(' ');
+}
+function evalMat(s){
+  const tok=s.match(/\d+(?:\.\d+)?|[+\-*/^()]/g)||[];
+  if(tok.join('')!==s.replace(/\s+/g,'')) throw 0;
+  let i=0; const peek=()=>tok[i], next=()=>tok[i++];
+  function prim(){
+    const t=next();
+    if(t==='('){ const v=add(); if(next()!==')') throw 0; return v; }
+    if(t==='-') return -prim();
+    if(t==='+') return prim();
+    if(t===undefined||isNaN(+t)) throw 0;
+    return +t;
+  }
+  function pow(){ const b=prim(); if(peek()==='^'){ next(); return Math.pow(b,pow()); } return b; }
+  function mul(){
+    let v=pow();
+    while(peek()==='*'||peek()==='/'){ const o=next(), r=pow(); if(o==='/'&&r===0) throw 'NOL'; v=o==='*'?v*r:v/r; }
+    return v;
+  }
+  function add(){
+    let v=mul();
+    while(peek()==='+'||peek()==='-'){ const o=next(), r=mul(); v=o==='+'?v+r:v-r; }
+    return v;
+  }
+  const v=add(); if(i!==tok.length) throw 0; return v;
+}
+function hitung(t){
+  let s=t.toLowerCase();
+  if(!/\d|\b(nol|kosong|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|seratus|seribu)\b/.test(s)) return null;
+  s=' '+kataKeDigit(s.trim())+' ';
+  s=s.replace(/(\d+(?:[.,]\d+)?)\s+persen\s+dari\s+(\d+(?:[.,]\d+)?)/g,'($1/100*$2)');
+  s=s.replace(/\bakar(?:\s+kuadrat)?(?:\s+dari)?\s+(\d+(?:[.,]\d+)?)/g,'($1^0.5)');
+  s=s.replace(/\b(dikalikan|dikali|kali)\b|×|\bx\b/g,' * ')
+     .replace(/\b(dibagi|bagi)\b|÷/g,' / ')
+     .replace(/\b(ditambah|tambah|plus)\b/g,' + ')
+     .replace(/\b(dikurangi|dikurangkan|kurang|minus)\b/g,' - ')
+     .replace(/\bpangkat\b|\^/g,' ^ ');
+  s=s.replace(/\b(berapakah|berapa|hasilnya|hasil|hitungkan|hitung|tolong|jawabannya|jawaban|adalah|sama dengan|samadengan|itu|ya|dong|sih|dari|coba|bantu|aku|saya|jarvis)\b|=/g,' ');
+  s=s.replace(/\s+/g,' ').trim();
+  if(!s||!/^[\d\s.,+\-*/^()]+$/.test(s)||!/[+\-*/^()]/.test(s)||!/\d/.test(s)) return null;
+  s=s.replace(/\d[\d.,]*/g,x=>/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x)?x.replace(/\./g,'').replace(',','.'):x.replace(',','.'));
+  try{
+    const v=Math.round(evalMat(s)*1e6)/1e6;
+    if(!isFinite(v)) return null;
+    return 'Hasilnya '+String(v).replace('.',',')+'.';
+  }catch(e){ return e==='NOL'?'Angka tidak bisa dibagi nol.':null; }
+}
+ 
+async function run(cmd){
+  let m;
+ 
+  if(pending){
+    const p=pending; pending=null;
+    if(/^(ya|iya|yakin|lanjut|oke|ok)\b/.test(cmd)) await pcDo(p.action,{confirm:true});
+    else say('Dibatalkan.');
+    return;
+  }
+  if(/^(udah|sudah cukup|stop|berhenti|diam|cukup)\b/.test(cmd)){ activeUntil=0; say('Oke, kalau butuh panggil aku lagi.'); return; }
+ 
+  /* hitungan sederhana langsung dijawab, tanpa internet dan tanpa API key */
+  const hasilHitung=hitung(cmd); if(hasilHitung!==null){ say(hasilHitung); return; }
+ 
+  /* WhatsApp */
+  /* "bilang/katakan/jawab ..." = Jarvis menulis sendiri isi pesannya (butuh API key), lalu langsung mengirim */
+  if((m=cmd.match(/^kirim\s+(?:wa|whatsapp|pesan)?\s*ke\s+(.+?)\s+(?:bilang|katakan)\s+(.+)/))) return waSend(m[1],await draftPesan(m[2]));
+  if((m=cmd.match(/^balas(?:\s+(?:wa|whatsapp))?(?:\s+ke\s+(\S+))?\s+(?:bilang|katakan|jawab|intinya|dengan)\s+(.+)/))) return waReply(await draftPesan(m[2]),m[1]||'');
+  if((m=cmd.match(/^kirim\s+(?:wa|whatsapp|pesan)?\s*ke\s+(.+?)\s+pesan\s+(.+)/))) return waSend(m[1],m[2]);
+  /* bentuk lebih santai: "kirim pesan ke budi aku telat ya" atau "wa budi aku telat ya" (nama satu kata) */
+  if((m=cmd.match(/^kirim\s+(?:pesan|wa|whatsapp)(?:\s+wa)?\s+ke\s+(\S+)\s+(?:isinya\s+|isi\s+|katanya\s+|yang berbunyi\s+)?(.+)/))) return waSend(m[1],m[2]);
+  if((m=cmd.match(/^(?:wa|whatsapp|chat)\s+(\S+)\s+(.+)/))&&getContacts()[m[1]]) return waSend(m[1],m[2]);
+  if((m=cmd.match(/^balas(?:\s+(?:wa|whatsapp))?(?:\s+ke\s+(\S+))?\s+(.+)/)))     return waReply(m[2],m[1]||'');
+  if((m=cmd.match(/^buka\s+chat(?:\s+(?:wa|whatsapp))?\s+(.+)/)))                   return waChat(m[1]);
+  if(/^buka\s+(?:whatsapp|wa)$/.test(cmd))                                           return waOpen();
+ 
+  /* Kontrol laptop (butuh PC Helper) */
+  if(/\b(naikkan|besarkan|tambah)\b.*\bvolume\b|\bvolume\b.*\b(naik|besar|tambah)\b/.test(cmd)) return pcDo('volume',{arah:'up'},'Volume dinaikkan.');
+  if(/\b(turunkan|kecilkan|kurangi)\b.*\bvolume\b|\bvolume\b.*\b(turun|kecil|kurang)\b/.test(cmd)) return pcDo('volume',{arah:'down'},'Volume diturunkan.');
+  if(/\b(bisukan|mute)\b|matikan suara/.test(cmd)) return pcDo('volume',{arah:'mute'},'Suara dibisukan.');
+  if(/^(jeda|pause|resume|lanjut(kan)? (musik|lagu))\b/.test(cmd)) return pcDo('media',{tombol:'playpause'},'Oke.');
+  if(/^(lagu|musik) (berikutnya|selanjutnya|next)|^next\b/.test(cmd)) return pcDo('media',{tombol:'next'},'Lagu berikutnya.');
+  if(/^(lagu|musik) (sebelumnya|kembali)|^previous\b/.test(cmd)) return pcDo('media',{tombol:'prev'},'Lagu sebelumnya.');
+  if(/screenshot|tangkap layar|ambil layar/.test(cmd)) return pcDo('screenshot');
+  if(/tampilkan desktop|minimalkan semua|minimize semua/.test(cmd)) return pcDo('show_desktop',{},'Desktop ditampilkan.');
+  /* file & folder (hapus selalu ke Recycle Bin; folder sistem dilindungi) */
+  if((m=cmd.match(/^buat(?:kan)?\s+folder\s+(.+?)(?:\s+di\s+(desktop|dokumen|downloads|gambar|video|musik))?$/))) return pcDo('mkdir',{path:(m[2]||'desktop')+'\\'+m[1]});
+  if((m=cmd.match(/^hapus\s+(?:file|folder|berkas)\s+(.+)/))) return pcDo('trash',{path:m[1]});
+  if((m=cmd.match(/^pindahkan\s+(.+?)\s+ke\s+(.+)/))) return pcDo('move',{src:m[1],dst:m[2]});
+  if((m=cmd.match(/^salin\s+(.+?)\s+ke\s+(.+)/))) return pcDo('copy',{src:m[1],dst:m[2]});
+  if((m=cmd.match(/^ganti\s+nama\s+(.+?)\s+(?:jadi|menjadi)\s+(.+)/))) return pcDo('rename',{src:m[1],nama:m[2]});
+  if((m=cmd.match(/^(?:baca|bacakan)\s+(?:file|berkas)\s+(.+)/))) return pcDo('read',{path:m[1]});
+  if((m=cmd.match(/^(?:lihat\s+)?isi\s+folder\s+(.+)/))) return pcDo('ls',{path:m[1]});
+  if((m=cmd.match(/^(?:tunjukkan|tampilkan)\s+(?:lokasi\s+)?(?:file|folder)\s+(.+)/))) return pcDo('reveal',{path:m[1]});
+  if(/^(?:baca|bacakan)\s+clipboard/.test(cmd)) return pcDo('clipboard_get');
+ 
+  /* aplikasi & sistem */
+  if(/aplikasi apa (yang )?(sedang )?terbuka|daftar aplikasi terbuka/.test(cmd)) return pcDo('apps_running');
+  if(/^tutup\s+semua(\s+(aplikasi|jendela|program))?$/.test(cmd)) return pcDo('close_all');
+  if((m=cmd.match(/^paksa\s+tutup\s+(?:aplikasi\s+)?(.+)/))||(m=cmd.match(/^(?:matikan|bunuh)\s+aplikasi\s+(.+)/))) return pcDo('close_app',{nama:m[1],force:true},'Aplikasi '+m[1]+' dihentikan paksa.');
+  if((m=cmd.match(/^tutup\s+(?:aplikasi|program)\s+(.+)/))) return pcDo('close_app',{nama:m[1]});
+  if((m=cmd.match(/^tutup\s+(?!jendela\b|aplikasi\b|window\b|program\b)(.+)/))) return pcDo('close_app',{nama:m[1]});
+  if(/(naikkan|tambah|terangkan)\s+(kecerahan|brightness)/.test(cmd)) return pcDo('brightness',{delta:20});
+  if(/(turunkan|kurangi|redupkan)\s+(kecerahan|brightness)/.test(cmd)) return pcDo('brightness',{delta:-20});
+  if((m=cmd.match(/(?:kecerahan|brightness)\s+(?:jadi\s+|ke\s+)?(\d{1,3})/))) return pcDo('brightness',{level:Math.min(100,+m[1])});
+  if(/^(tidurkan|mode tidur|sleep)(\s+(laptop|komputer|pc))?$/.test(cmd)) return pcDo('sleep');
+  if(/^(log ?out|sign ?out|keluar akun)/.test(cmd)) return pcDo('signout');
+  if(/info sistem|status laptop|pemakaian ram|sisa (disk|penyimpanan)|kapasitas disk/.test(cmd)) return pcDo('sysinfo');
+ 
+  /* melihat & mengklik layar (butuh API key AI) */
+  if(/^(apa (yang )?(ada )?di layar|baca layar|jelaskan layar|lihat layar)/.test(cmd)) return jelaskanLayar();
+  if((m=cmd.match(/^klik\s+kanan\s+(?:pada\s+)?(.+)/))) return perintahKlik(m[1],{right:true});
+  if((m=cmd.match(/^klik\s+dua\s+kali\s+(?:pada\s+)?(.+)/))) return perintahKlik(m[1],{double:true});
+  if((m=cmd.match(/^klik\s+(?:pada\s+)?(.+)/))) return perintahKlik(m[1]);
+ 
+  if(/^tutup\s+(jendela|aplikasi|window)/.test(cmd)) return pcDo('close_window',{},'Jendela ditutup.');
+  if(/^(gulir|scroll)\s*(ke\s*)?(atas|naik)/.test(cmd)) return pcDo('scroll',{arah:'up'},'Oke.');
+  if(/^(gulir|scroll)\s*(ke\s*)?(bawah|turun)/.test(cmd)) return pcDo('scroll',{arah:'down'},'Oke.');
+  if((m=cmd.match(/^ketik(?:kan)?\s+(.+)/))) return pcDo('type',{teks:m[1]},'Sudah kuketik.');
+  if((m=cmd.match(/^tekan\s+(.+)/))){
+    const keys=m[1].replace(/\bplus\b/g,' ').trim().split(/\s+/).map(k=>KEYMAP[k]||k).join('+');
+    return pcDo('press',{keys});
+  }
+  if(/baterai|batre|battery/.test(cmd)) return pcDo('battery');
+  if(/^kunci\s+(laptop|komputer|pc|layar)/.test(cmd)) return pcDo('lock');
+  /* langsung dijalankan; pengamannya: jeda 30 detik dan bisa dibatalkan dengan "batalkan" */
+  if(/^(matikan|shutdown)\s+(laptop|komputer|pc)/.test(cmd)) return pcDo('shutdown',{confirm:true},'Baik, laptop akan mati dalam 30 detik. Ucapkan batalkan untuk membatalkan.');
+  if(/^(restart|reboot|mulai ulang)\s+(laptop|komputer|pc)/.test(cmd)) return pcDo('restart',{confirm:true},'Baik, laptop akan restart dalam 30 detik. Ucapkan batalkan untuk membatalkan.');
+  if(/^batalkan\b/.test(cmd)) return pcDo('cancel_shutdown');
+ 
+  /* Buka website / aplikasi */
+  if((m=cmd.match(/^buka\s+(.+)/))) return bukaNama(m[1]);
+ 
+  /* Cari & putar */
+  if((m=cmd.match(/^cari(?:kan)?\s+(file|folder|berkas)\s+(.+)/))) return pcDo('find',{nama:m[2],tipe:m[1]==='folder'?'folder':'file'});
+  if((m=cmd.match(/^(?:cari|carikan|googling)\s+(.+)/))){ openUrl('https://www.google.com/search?q='+encodeURIComponent(m[1])); say('Mencari '+m[1]+' di Google.'); return; }
+  if((m=cmd.match(/^(?:putar|putarkan|mainkan)\s+(.+)/))){ openUrl('https://www.youtube.com/results?search_query='+encodeURIComponent(m[1])); say('Mencari '+m[1]+' di YouTube.'); return; }
+ 
+  /* Info */
+  if(/jam berapa|pukul berapa/.test(cmd)){ say('Sekarang jam '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(':','.')+'.'); return; }
+  if(/tanggal berapa|hari apa|hari ini/.test(cmd)&&!/cuaca/.test(cmd)){ say('Hari ini '+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'); return; }
+ 
+  /* Selain itu: ngobrol dengan AI */
+  return tanyaAI(cmd);
+}
+ 
+/* =====================================================================
+   NGOBROL (CLAUDE)
+   ===================================================================== */
+const riwayat=[];
+const SYSTEM_BASE='Kamu adalah JARVIS, asisten suara pribadi yang elegan di browser pengguna. Bicara dalam bahasa Indonesia yang santai, ramah, dan natural. Jawabanmu akan dibacakan dengan suara, jadi singkat (1-3 kalimat), tanpa markdown, tanpa daftar, tanpa emoji. Asisten Jarvis ini diciptakan dan dibuat oleh Josua Kasea Siregar; kalau ditanya siapa yang menciptakan atau membuatmu, jawab itu. Jangan mengaku sebagai manusia.';
+/* katalog aksi untuk "otak AI" supaya bisa menerjemahkan ucapan bebas menjadi kontrol PC (hanya aksi ini yang diizinkan) */
+const SYSTEM_PC=' Jika pengguna meminta kamu mengontrol komputernya, balas HANYA dengan satu objek JSON tanpa teks lain: {"say":"kalimat konfirmasi singkat","steps":[{"action":"...", ...}]} dengan maksimal 8 langkah. Jika bukan perintah komputer, balas teks biasa. '
+ +'Aksi yang tersedia: open{target}; find{nama,tipe:"file"|"folder"}; ls{path}; read{path}; mkdir{path}; write{path,teks}; copy{src,dst}; move{src,dst}; rename{src,nama}; trash{path} (ke Recycle Bin); reveal{path}; apps_running{}; close_app{nama}; brightness{level:0-100} atau {delta:-20..20}; volume{arah:"up"|"down"|"mute"}; media{tombol:"playpause"|"next"|"prev"}; sleep{}; signout{}; lock{}; sysinfo{}; battery{}; clipboard_get{}; clipboard_set{teks}; type{teks}; press{keys:"ctrl+c"}; screenshot{}; show_desktop{}; scroll{arah:"up"|"down"}; click{x,y}; klik_layar{target:"deskripsi elemen yang terlihat di layar"}. '
+ +'Path boleh diawali alias desktop, dokumen, downloads, gambar, video, musik, home (contoh "desktop\\\\tugas\\\\catatan.txt"), atau path lengkap; nama saja akan dicari otomatis di folder pribadi. Jangan pernah mematikan atau me-restart komputer lewat JSON.';
+const systemPrompt=()=>SYSTEM_BASE+(pcOK?SYSTEM_PC:'');
+ 
+/* satu pintu ke otak AI: Gemini (gratis) atau Claude */
+async function askLLM(system,messages,maxTokens){
+  const key=store.get('jv_key','').trim();
+  const model=store.get('jv_model','').trim();
+  if(store.get('jv_provider','gemini')==='gemini'){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model||'gemini-flash-latest')+':generateContent?key='+encodeURIComponent(key),{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:system}]},
+        contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),
+        generationConfig:{maxOutputTokens:maxTokens*3}
+      })
+    });
+    const d=await r.json(); if(!r.ok) throw new Error(d.error?.message||r.status);
+    const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    if(!t) throw new Error('Jawaban kosong');
+    return t;
+  }
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:model||'claude-haiku-4-5-20251001',max_tokens:maxTokens,system,messages})
+  });
+  const d=await r.json(); if(!r.ok) throw new Error(d.error?.message||r.status);
+  return d.content[0].text.trim();
+}
+ 
+/* ---------- melihat layar (screenshot dikirim ke penyedia AI yang kamu pilih) ---------- */
+async function askVision(prompt,b64){
+  const key=store.get('jv_key','').trim(); const model=store.get('jv_model','').trim();
+  if(!key) throw new Error('Butuh API key AI di Pengaturan');
+  if(store.get('jv_provider','gemini')==='gemini'){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model||'gemini-flash-latest')+':generateContent?key='+encodeURIComponent(key),{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{maxOutputTokens:900}})
+    });
+    const d=await r.json(); if(!r.ok) throw new Error(d.error?.message||r.status);
+    const t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    if(!t) throw new Error('Jawaban kosong'); return t;
+  }
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:model||'claude-haiku-4-5-20251001',max_tokens:400,
+      messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]})
+  });
+  const d=await r.json(); if(!r.ok) throw new Error(d.error?.message||r.status);
+  return d.content[0].text.trim();
+}
+async function klikLayar(target,opts={}){
+  const d=await pc('shot'); const {w,h,b64}=d.data;
+  const out=await askVision('Ini screenshot layar komputer. Temukan elemen: "'+target+'". Balas HANYA JSON {"found":true,"x":N,"y":N} dengan x dan y berupa persen (0-100) dari lebar dan tinggi gambar untuk titik tengah elemen itu, atau {"found":false} kalau tidak terlihat.',b64);
+  const m=out.match(/\{[\s\S]*\}/); if(!m) return false;
+  const j=JSON.parse(m[0]); if(!j.found) return false;
+  await pc('click',{x:Math.round(j.x/100*w),y:Math.round(j.y/100*h),clicks:opts.double?2:1,button:opts.right?'right':'left'});
+  return true;
+}
+async function perintahKlik(target,opts={}){
+  if(!(await helper())){ say(NO_HELPER); return; }
+  if(!store.get('jv_key','').trim()){ say('Untuk mengklik di layar aku butuh API key AI di Pengaturan.'); return; }
+  thinking=true; refreshMode();
+  try{ say((await klikLayar(target,opts))?'Sudah kuklik.':'Aku tidak menemukan '+target+' di layar.'); }
+  catch(e){ say('Gagal: '+e.message); }
+  finally{ thinking=false; refreshMode(); }
+}
+async function jelaskanLayar(){
+  if(!(await helper())){ say(NO_HELPER); return; }
+  if(!store.get('jv_key','').trim()){ say('Untuk membaca layar aku butuh API key AI di Pengaturan.'); return; }
+  thinking=true; refreshMode();
+  try{
+    const d=await pc('shot');
+    say(await askVision('Jelaskan dalam bahasa Indonesia, 2 sampai 3 kalimat singkat tanpa markdown, apa yang terlihat di layar komputer ini.',d.data.b64));
+  }catch(e){ say('Gagal: '+e.message); }
+  finally{ thinking=false; refreshMode(); }
+}
+ 
+/* ---------- rencana kontrol PC dari otak AI ---------- */
+const PLAN_OK=new Set(['open','find','ls','read','mkdir','write','copy','move','rename','trash','reveal','apps_running','close_app','brightness','sleep','signout','lock','sysinfo','battery','clipboard_get','clipboard_set','type','press','volume','media','screenshot','show_desktop','scroll','click','klik_layar']);
+const PLAN_BACA=new Set(['ls','read','apps_running','sysinfo','battery','clipboard_get']);
+function parseRencana(t){
+  const s=(t||'').trim(); if(!/^```|^\{/.test(s)) return null;
+  const m=s.match(/\{[\s\S]*\}/); if(!m) return null;
+  try{ const o=JSON.parse(m[0]); return Array.isArray(o.steps)?o:null; }catch{ return null; }
+}
+async function jalankanRencana(plan){
+  if(!(await helper())){ say(NO_HELPER); return; }
+  const hasil=[];
+  for(const s of (plan.steps||[]).slice(0,8)){
+    if(!s||!PLAN_OK.has(s.action)){ hasil.push('Ada langkah yang tidak diizinkan, kuhentikan'); break; }
+    try{
+      if(s.action==='klik_layar'){
+        if(!(await klikLayar(s.target||''))){ hasil.push('Aku tidak menemukan '+(s.target||'elemen itu')+' di layar'); break; }
+      }else{
+        const {action,...p}=s; if(action==='close_app') delete p.force;   // henti-paksa hanya lewat perintah langsung
+        const d=await pc(action,p);
+        if(PLAN_BACA.has(action)) hasil.push(d.msg);
+      }
+      await new Promise(r=>setTimeout(r,400));
+    }catch(e){ hasil.push('Gagal: '+e.message); break; }
+  }
+  say(((plan.say||'')+' '+hasil.join('. ')).trim()||'Selesai.');
+}
+ 
+/* jawaban bawaan (tanpa API key) supaya Jarvis tetap merespon semua yang kamu ucapkan */
+const PENCIPTA='Josua Kasea Siregar';
+const RE_PENCIPTA=/(siapa.*(cipta|buat|bikin|kembang|rancang)|pencipta|pembuat|pengembang|developer|programmer|dibuat oleh|diciptakan oleh)/;
+const JOKES=[
+  'Kenapa komputer tidak pernah lapar? Karena selalu punya banyak byte.',
+  'Kenapa programmer suka gelap? Karena cahaya menarik bug.',
+  'Apa bedanya aku dan kalkulator? Aku bisa mendengarmu, kalkulator cuma bisa menghitung.'
+];
+function localReply(t){
+  if(/(bisa dengar|dengar aku|kedengaran|terdengar|^tes\b|^test\b|cek suara)/.test(t)) return 'Ya, aku mendengarmu dengan jelas.';
+  if(/^(halo|hai|hello|hi|hey|pagi|siang|sore|malam)\b/.test(t)) return 'Halo! Ada yang bisa kubantu?';
+  if(/apa kabar/.test(t)) return 'Aku baik, terima kasih. Kamu sendiri bagaimana?';
+  if(/(siapa kamu|kamu siapa|namamu siapa|nama kamu siapa)/.test(t)) return 'Aku Jarvis, asisten suara pribadimu, diciptakan oleh Josua Kasea Siregar.';
+  if(/(terima kasih|makasih|thanks)/.test(t)) return 'Sama-sama.';
+  if(/(kamu bisa apa|bisa apa saja|apa saja fiturmu|fitur apa)/.test(t)) return 'Aku bisa membuka aplikasi, file, dan website, mengirim dan membalas WhatsApp, mengatur volume, mengambil screenshot, dan mematikan laptop.';
+  if(/(lagi apa|sedang apa)/.test(t)) return 'Aku sedang mendengarkanmu.';
+  if(/(lelucon|joke|lawak|lucu)/.test(t)) return JOKES[Math.floor(Math.random()*JOKES.length)];
+  if(/(sampai jumpa|selamat tinggal|dadah|bye)/.test(t)) return 'Sampai jumpa!';
+  if(t.length<3) return null;
+  return 'Aku dengar kamu bilang: '+t+'. Itu belum kupahami. Untuk ngobrol bebas';
+}
+ 
+/* Jarvis menulis sendiri isi pesan WhatsApp dari maksud singkat */
+async function draftPesan(instr){
+  const key=store.get('jv_key','').trim(); if(!key) return instr;
+  thinking=true; refreshMode();
+  try{
+    return await askLLM('Tulis satu pesan WhatsApp berbahasa Indonesia atas nama pengguna, natural, sopan, dan singkat, berdasarkan maksud berikut. Keluarkan hanya isi pesan, tanpa tanda kutip dan tanpa penjelasan.',
+      [{role:'user',content:instr}],200);
+  }catch{ return instr; }
+  finally{ thinking=false; refreshMode(); }
+}
+ 
+async function tanyaAI(teks){
+  if(RE_PENCIPTA.test(teks)){ say('Aku Jarvis, diciptakan dan dibuat oleh '+PENCIPTA+'.'); return; }
+  const key=store.get('jv_key','').trim();
+  if(!key){ const jawab=localReply(teks); if(jawab) say(jawab); return; }
+  riwayat.push({role:'user',content:teks}); if(riwayat.length>20) riwayat.splice(0,riwayat.length-20);
+  thinking=true; refreshMode();
+  try{
+    const jawab=await askLLM(systemPrompt(),riwayat,pcOK?700:300);
+    riwayat.push({role:'assistant',content:jawab});
+    thinking=false; refreshMode();
+    const rencana=parseRencana(jawab);
+    if(rencana){ riwayat[riwayat.length-1].content=rencana.say||'Baik.'; await jalankanRencana(rencana); }
+    else say(jawab);
+  }catch(err){
+    riwayat.pop(); thinking=false; refreshMode();
+    notify('Error AI: '+err.message);
+    say('Maaf, aku lagi tidak bisa terhubung ke otak AI-ku.');
+  }
+}
+ 
+refreshMode();
+</script>
+</body>
+</html>
