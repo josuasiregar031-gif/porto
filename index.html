@@ -13,19 +13,15 @@
 <style>
 /* Layout: hero berlatar sel yang melayang, foto HD miring mengikuti kursor, bagian bergeser masuk saat scroll, tombol bahasa ID/EN di menu */
 :root{
-  --bg:#f3f1f6;--surface:#fbfafd;--fg:#1d1a33;--muted:#5f5b78;--line:#d9d4e6;
-  --accent:#b02a63;--accent-fg:#ffffff;--nuc:#3b2f7a;--glow:rgba(176,42,99,.14);
+  --bg:#050f22;--surface:#0a1f3d;--fg:#e6f6ff;--muted:#8fb6d6;--line:#1a4a7e;--accent:#2fd4ff;--accent-fg:#031428;--nuc:#6fb1ff;--glow:rgba(47,212,255,.16);color-scheme:dark;
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --f-body:"Figtree","Segoe UI",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14112a;--surface:#1c1840;--fg:#ece8fa;--muted:#a9a3c9;--line:#312c5c;--accent:#ee7aa6;--accent-fg:#14112a;--nuc:#a99bff;--glow:rgba(238,122,166,.16);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14112a;--surface:#1c1840;--fg:#ece8fa;--muted:#a9a3c9;--line:#312c5c;--accent:#ee7aa6;--accent-fg:#14112a;--nuc:#a99bff;--glow:rgba(238,122,166,.16);color-scheme:dark}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;
+body{background:radial-gradient(90vmax 70vmax at 50% 0,#0a2850 0,var(--bg) 62%) fixed,var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;overflow-x:hidden}
 a{color:inherit}
@@ -70,10 +66,10 @@ nav a.l:hover,nav a.l.on{color:var(--accent);background:var(--glow)}
 
 .photoWrap{perspective:1000px;max-width:100%}
 .photo{position:relative;aspect-ratio:2/3;max-height:640px;max-width:100%;margin-inline:auto;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--surface);
-  transform-style:preserve-3d;transition:transform .15s ease-out;box-shadow:0 40px 80px -36px rgba(40,20,90,.55),0 0 0 6px var(--surface),0 0 0 7px var(--line);animation:float 6s ease-in-out infinite}
+  transform-style:preserve-3d;transition:transform .15s ease-out;box-shadow:0 40px 80px -36px rgba(0,60,140,.7),0 0 0 6px var(--surface),0 0 0 7px var(--line);animation:float 6s ease-in-out infinite}
 @keyframes float{50%{translate:0 -10px}}
 .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;image-rendering:auto}
-.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,30%),rgba(255,255,255,.2),transparent 55%);pointer-events:none}
+.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,30%),rgba(160,230,255,.22),transparent 55%);pointer-events:none}
 .badge{position:absolute;left:14px;bottom:14px;z-index:2;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:rgba(20,17,42,.72);color:#fff;backdrop-filter:blur(6px)}
 
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:8px 48px;position:relative;z-index:1}
@@ -876,7 +872,7 @@ $("copy").addEventListener("click",function(){
 
 /* bintang jatuh di seluruh halaman + bintang kecil berkedip; klik latar kosong untuk membuat bintang jatuh */
 (function(){
-  var cv=$("stars"),x=cv.getContext("2d"),W,H,dpr=Math.min(2,window.devicePixelRatio||1),twinkle=[],shoot=[],c1="#b02a63",c2="#3b2f7a",dark=false,fr=0,last=0,nextAt=500;
+  var cv=$("stars"),x=cv.getContext("2d"),W,H,dpr=Math.min(2,window.devicePixelRatio||1),twinkle=[],shoot=[],c1="#2fd4ff",c2="#6fb1ff",dark=false,fr=0,last=0,nextAt=500;
   function colors(){
     var cs=getComputedStyle(document.documentElement);
     c1=cs.getPropertyValue("--accent").trim()||c1;c2=cs.getPropertyValue("--nuc").trim()||c2;
