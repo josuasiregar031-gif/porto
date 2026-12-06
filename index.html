@@ -232,6 +232,9 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 .in-br{bottom:max(18px,env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px))}
 .in-skip{font:inherit;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ifg);background:transparent;border:1px solid var(--iline);border-radius:99px;padding:9px 18px;cursor:pointer;transition:border-color .25s,color .25s}
 .in-skip:hover,.in-skip:focus-visible{border-color:var(--iac);color:var(--iac);outline:none}
+.in-snd{left:50%;translate:-50% 0;top:max(18px,env(safe-area-inset-top,0px));text-align:center;color:var(--iac);opacity:0;visibility:hidden;transition:opacity .5s;white-space:nowrap}
+#intro.mute .in-snd{opacity:.9;visibility:visible;animation:tapPulse 1.8s ease-in-out infinite}
+@media(max-width:560px){.in-snd{display:none}#intro.mute .in-snd{display:block;top:auto;bottom:max(96px,env(safe-area-inset-bottom,0px));font-size:10px}.in-tl{display:none}}
 .in-tap{position:absolute;z-index:4;left:50%;bottom:max(28px,env(safe-area-inset-bottom,0px));translate:-50% 0;font:inherit;font-family:var(--f-mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--iac);background:transparent;border:1px solid var(--iac);border-radius:99px;padding:12px 26px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s}
 #intro.ready .in-tap{opacity:1;visibility:visible;animation:tapPulse 1.6s ease-in-out infinite}
 #intro.open .in-tap{opacity:0;animation:none}
@@ -262,6 +265,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   <div class="in-hud in-tl">Josua Kasea Siregar</div>
   <div class="in-hud in-tr">40×</div>
   <div class="in-hud in-bl"><span class="in-pct" id="inPct">000</span><span>%</span></div>
+  <div class="in-hud in-snd" id="inSnd" data-i="in_snd">Ketuk layar untuk menyalakan suara</div>
   <button class="in-tap" id="inTap" type="button" data-i="in_tap">Ketuk untuk masuk</button>
   <div class="in-seam"></div>
   <div class="in-bar" id="inBar"></div>
@@ -281,12 +285,37 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   if(document.readyState==="complete")ok();else addEventListener("load",ok);
   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(ok,300)})}catch(e){}
   setTimeout(ok,4000);
-  function set(v){p=v;pct.textContent=("00"+Math.round(v)).slice(-3);arc.style.strokeDashoffset=100-v;bar.style.transform="scaleX("+(v/100)+")"}
+  var amb=null,lastTick=-1;
+  function ac(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!AC){AC=new C();AC.onstatechange=sync}return AC}catch(e){return null}}
+  function sync(){if(!AC)return;var run=AC.state==="running";el.classList.toggle("mute",!run);if(run&&!amb&&!opening)startAmb()}
+  /* dengung sistem selama lensa berputar: nada naik mengikuti persen, plus bip tiap 4% */
+  function startAmb(){
+    try{
+      var a=ac();if(!a||amb)return;var t=a.currentTime;
+      var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.8);g.connect(a.destination);
+      var f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=300;f.Q.value=5;f.connect(g);
+      var o1=a.createOscillator(),o2=a.createOscillator();o1.type="sawtooth";o2.type="sine";o1.frequency.value=70;o2.frequency.value=140;
+      var lf=a.createOscillator(),lg=a.createGain();lf.frequency.value=5;lg.gain.value=.04;lf.connect(lg);lg.connect(g.gain);
+      o1.connect(f);o2.connect(f);o1.start();o2.start();lf.start();
+      amb={g:g,f:f,o1:o1,o2:o2,lf:lf};
+    }catch(e){}
+  }
+  function blip(v){
+    if(!AC||AC.state!=="running")return;
+    try{var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=700+v*14;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.09)}catch(e){}
+  }
+  function stopAmb(){
+    if(!amb||!AC)return;try{var t=AC.currentTime;amb.g.gain.cancelScheduledValues(t);amb.g.gain.setValueAtTime(Math.max(amb.g.gain.value,.0001),t);amb.g.gain.exponentialRampToValueAtTime(.0001,t+.5);[amb.o1,amb.o2,amb.lf].forEach(function(o){o.stop(t+.6)})}catch(e){}amb=null;
+  }
+  function unlock(){var a=ac();if(!a)return;if(a.state!=="running"){a.resume().then(sync,function(){})}else sync()}
+  function set(v){p=v;pct.textContent=("00"+Math.round(v)).slice(-3);arc.style.strokeDashoffset=100-v;bar.style.transform="scaleX("+(v/100)+")";
+    if(amb&&AC){var t=AC.currentTime;amb.o1.frequency.setTargetAtTime(70+v*2.6,t,.1);amb.o2.frequency.setTargetAtTime(140+v*5.2,t,.1);amb.f.frequency.setTargetAtTime(300+v*22,t,.1)}
+    var k=Math.floor(v/4);if(k!==lastTick){lastTick=k;blip(v)}}
   /* suara sistem: dibuat lewat kode (tanpa file), dimainkan saat masuk */
   function sfx(){
     try{
       var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-      AC=AC||new C();if(AC.state==="suspended")AC.resume();
+      ac();if(AC.state==="suspended")AC.resume();
       var t=AC.currentTime,m=AC.createGain();m.gain.value=.5;m.connect(AC.destination);
       function tone(type,f1,f2,s,d,v){var o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t+s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+s+d);g.gain.setValueAtTime(0.0001,t+s);g.gain.exponentialRampToValueAtTime(v,t+s+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+s+d);o.connect(g);g.connect(m);o.start(t+s);o.stop(t+s+d+.05)}
       tone("square",1320,null,0,.07,.07);tone("square",1760,null,.09,.07,.07);tone("square",2093,null,.18,.09,.07);
@@ -301,7 +330,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
     setTimeout(function(){root.classList.add("reveal")},700);
     setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);root.classList.remove("introing")},1800);
   }
-  function enter(){if(!ready||opening)return;sfx();open()}
+  function enter(){if(!ready||opening)return;stopAmb();sfx();open()}
   function loop(now){
     if(opening)return;
     var e=now-t0;
@@ -310,9 +339,10 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  el.addEventListener("pointerdown",enter);
-  addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Enter"||e.key===" "){e.preventDefault();enter()}});
-  setTimeout(function(){if(!opening){ready=true;open()}},20000);
+  el.addEventListener("pointerdown",function(){unlock();enter()});
+  addEventListener("keydown",function(e){unlock();if(e.key==="Escape"||e.key==="Enter"||e.key===" "){e.preventDefault();enter()}});
+  ac();sync();if(AC&&AC.state!=="running")el.classList.add("mute");
+  setTimeout(function(){if(!opening){ready=true;stopAmb();open()}},20000);
   document.getElementById("inTap").focus({preventScroll:true});
 })();
 </script>
@@ -485,7 +515,7 @@ var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="ja
 var T={
 id:{
  nav_proj:"Proyek",nav_res:"Riset",nav_org:"Organisasi",nav_spo:"Olahraga",nav_mus:"Musik",nav_abo:"Tentang",nav_con:"Kontak",
- in_hi:"Selamat datang",in_tap:"Ketuk untuk masuk",
+ in_hi:"Selamat datang",in_tap:"Ketuk untuk masuk",in_snd:"Ketuk layar untuk menyalakan suara",
  mus_now:"Sedang diputar",mus_h:"Musik yang menemani.<br><span>Ide yang jadi nyata.</span>",mus_p:"Lagu yang sedang saya putar sekarang: Harleys In Hawaii dari Katy Perry.",mus_btn:"Dengarkan di Spotify",mus_note:"Pemutar suara langsung aktif di situs yang sudah dihosting.",
  role_pre:"Saya ",
  lead:"Saya membangun web dan sistem cerdas untuk masalah nyata di bidang kesehatan, kebencanaan, dan pertanian, dari rujukan rumah sakit saat bencana sampai AI untuk citra histopatologi.",
@@ -512,7 +542,7 @@ id:{
 },
 en:{
  nav_proj:"Projects",nav_res:"Research",nav_org:"Organization",nav_spo:"Sports",nav_mus:"Music",nav_abo:"About",nav_con:"Contact",
- in_hi:"Welcome",in_tap:"Tap to enter",
+ in_hi:"Welcome",in_tap:"Tap to enter",in_snd:"Tap the screen to turn on sound",
  mus_now:"Now playing",mus_h:"Music on repeat.<br><span>Ideas into reality.</span>",mus_p:"The song I have on right now: Harleys In Hawaii by Katy Perry.",mus_btn:"Listen on Spotify",mus_note:"The live player is active on the hosted site.",
  role_pre:"I ",
  lead:"I build web apps and intelligent systems for real problems in health, disaster response and agriculture, from hospital referrals during disasters to AI for histopathology images.",
