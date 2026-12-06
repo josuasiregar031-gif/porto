@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PORTAL: THERMAL - Fullscreen Interactive Slingshot</title>
+
+    <!-- Load MediaPipe Hands & Camera Utility via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050811;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: sans-serif;
+        }
+
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+
+        /* Hidden video element processed into canvas */
+        #webcam {
+            display: none;
+        }
+
+        /* Main Fullscreen Output Canvas */
+        #output_canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror view for natural interaction */
+        }
+
+        /* Minimal initial loader */
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1rem;
+            color: #00ffcc;
+            text-shadow: 0 0 10px #00ffcc;
+            letter-spacing: 2px;
+            z-index: 20;
+            background: rgba(5, 12, 24, 0.85);
+            padding: 15px 25px;
+            border-radius: 20px;
+            border: 1px solid #00ffcc;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body><a href="index.html" style="position:fixed;top:10px;left:10px;z-index:99999;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(20,17,42,.85);border:1px solid #5b4fa8;border-radius:99px;padding:7px 14px;text-decoration:none">← Portofolio</a>
+
+    <div id="container">
+        <div id="loading">MENYIAPKAN KAMERA...</div>
+
+        <!-- Video Webcam (Hidden) -->
+        <video id="webcam" playsinline></video>
+
+        <!-- Fullscreen Clean Canvas -->
+        <canvas id="output_canvas"></canvas>
+    </div>
+
+    <script>
+        const videoElement = document.getElementById('webcam');
+        const canvasElement = document.getElementById('output_canvas');
+        const canvasCtx = canvasElement.getContext('2d');
+        const loadingDiv = document.getElementById('loading');
+
+        // Portal Visual Styles
+        const themes = {
+            blue: { fill: 'rgba(0, 80, 255, 0.65)', line: '#00ffcc', glow: '#0088ff', balloonHex: '#0088ff' },
+            red: { fill: 'rgba(255, 30, 0, 0.65)', line: '#ffcc00', glow: '#ff3300', balloonHex: '#ff3300' },
+            green: { fill: 'rgba(0, 255, 100, 0.65)', line: '#ffffff', glow: '#00ff66', balloonHex: '#00ff66' },
+            purple: { fill: 'rgba(180, 0, 255, 0.65)', line: '#ff00ee', glow: '#bc00ff', balloonHex: '#bc00ff' }
+        };
+
+        let currentTheme = 'blue';
+
+        // Background color options triggered by finger snaps
+        const bgColors = [
+            'rgba(0, 0, 0, 0)',         // Normal / Transparent Camera View
+            'rgba(255, 0, 85, 0.35)',   // Neon Pink
+            'rgba(0, 204, 255, 0.35)',  // Cyber Cyan
+            'rgba(153, 0, 255, 0.35)',  // Deep Purple
+            'rgba(255, 170, 0, 0.35)',  // Amber Gold
+            'rgba(0, 255, 136, 0.35)'   // Toxic Green
+        ];
+        let currentBgIndex = 0;
+        let bgFlashAlpha = 0;
+
+        function changeBackgroundColor() {
+            currentBgIndex = (currentBgIndex + 1) % bgColors.length;
+            bgFlashAlpha = 0.8;
+        }
+
+        let balloons = [];
+
+        class Balloon {
+            constructor(x, y, colorHex) {
+                this.x = x;
+                this.y = y;
+                this.radius = Math.random() * 20 + 25;
+                this.color = colorHex;
+                this.vx = (Math.random() - 0.5) * 6;
+                this.vy = -(Math.random() * 5 + 4);
+                this.alpha = 1;
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.wobble += 0.05;
+                this.x += Math.sin(this.wobble) * 1.5;
+
+                this.vx *= 0.98;
+                this.vy *= 0.99;
+
+                if (this.y < 100) {
+                    this.alpha -= 0.01;
+                }
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+
+                // Main balloon body
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 15;
+                ctx.fill();
+
+                // 3D Specular Highlight
+                ctx.beginPath();
+                ctx.arc(this.x - this.radius * 0.3, this.y - this.radius * 0.3, this.radius * 0.25, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.fill();
+
+                // Balloon String
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y + this.radius);
+                ctx.lineTo(this.x + Math.sin(this.wobble) * 5, this.y + this.radius + 25);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        function spawnBalloons(centerX, centerY, count = 15) {
+            const theme = themes[currentTheme];
+            for (let i = 0; i < count; i++) {
+                balloons.push(new Balloon(centerX, centerY, theme.balloonHex));
+            }
+        }
+
+        function shootBalloonsManual() {
+            spawnBalloons(canvasElement.width / 2, canvasElement.height / 2, 20);
+        }
+
+        let isStretched = false;
+        let portalCenter = { x: 0, y: 0 };
+        let lastFingerDist = { hand0: 100, hand1: 100 };
+        let snapCooldown = false;
+
+        function checkSnapGesture(handLandmarks, handIdx, w, h) {
+            if (snapCooldown) return;
+
+            const thumbTip = handLandmarks[4];
+            const middleTip = handLandmarks[12];
+
+            const dist = Math.hypot((thumbTip.x - middleTip.x) * w, (thumbTip.y - middleTip.y) * h);
+            const prevDist = lastFingerDist[`hand${handIdx}`] || 100;
+
+            // Trigger background change when thumb and middle finger snap open
+            if (prevDist < 35 && dist > 90) {
+                changeBackgroundColor();
+                snapCooldown = true;
+                setTimeout(() => { snapCooldown = false; }, 400);
+            }
+
+            lastFingerDist[`hand${handIdx}`] = dist;
+        }
+
+        function onResults(results) {
+            if (loadingDiv.style.display !== 'none') {
+                loadingDiv.style.display = 'none';
+            }
+
+            canvasElement.width = videoElement.videoWidth || 1280;
+            canvasElement.height = videoElement.videoHeight || 720;
+
+            const w = canvasElement.width;
+            const h = canvasElement.height;
+
+            // 1. Render Video Feed
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, w, h);
+            canvasCtx.drawImage(results.image, 0, 0, w, h);
+
+            // 2. Tint Overlay when Snap Gesture triggered
+            if (currentBgIndex > 0) {
+                canvasCtx.fillStyle = bgColors[currentBgIndex];
+                canvasCtx.fillRect(0, 0, w, h);
+            }
+
+            // Snap Flash Effect
+            if (bgFlashAlpha > 0) {
+                canvasCtx.fillStyle = `rgba(255, 255, 255, ${bgFlashAlpha})`;
+                canvasCtx.fillRect(0, 0, w, h);
+                bgFlashAlpha -= 0.1;
+            }
+
+            const theme = themes[currentTheme];
+
+            // 3. Process Snap Gestures
+            if (results.multiHandLandmarks) {
+                results.multiHandLandmarks.forEach((hand, idx) => {
+                    checkSnapGesture(hand, idx, w, h);
+                });
+            }
+
+            // 4. Draw Portal Effect when 2 Hands are active
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length === 2) {
+                const hand1 = results.multiHandLandmarks[0];
+                const hand2 = results.multiHandLandmarks[1];
+
+                const p1 = { x: hand1[8].x * w, y: hand1[8].y * h };
+                const p2 = { x: hand1[4].x * w, y: hand1[4].y * h };
+                const p3 = { x: hand2[8].x * w, y: hand2[8].y * h };
+                const p4 = { x: hand2[4].x * w, y: hand2[4].y * h };
+
+                portalCenter.x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                portalCenter.y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                const currentDistance = Math.hypot(p1.x - p3.x, p1.y - p3.y);
+
+                // Slingshot stretch / release logic
+                if (currentDistance > 350) {
+                    isStretched = true;
+                } else if (isStretched && currentDistance < 180) {
+                    spawnBalloons(portalCenter.x, portalCenter.y, 25);
+                    isStretched = false;
+                }
+
+                // Fill Polygon
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(p1.x, p1.y);
+                canvasCtx.lineTo(p2.x, p2.y);
+                canvasCtx.lineTo(p3.x, p3.y);
+                canvasCtx.fill();
+
+                canvasCtx.beginPath();
+                canvasCtx.moveTo(p2.x, p2.y);
+                canvasCtx.lineTo(p3.x, p3.y);
+                canvasCtx.lineTo(p4.x, p4.y);
+                canvasCtx.fillStyle = theme.fill;
+                canvasCtx.fill();
+
+                // Glowing Outlines
+                canvasCtx.lineWidth = 4;
+                canvasCtx.strokeStyle = theme.line;
+                canvasCtx.shadowColor = theme.glow;
+                canvasCtx.shadowBlur = 15;
+
+                const lines = [[p1, p2], [p1, p4], [p2, p3], [p3, p4]];
+                lines.forEach(([start, end]) => {
+                    canvasCtx.beginPath();
+                    canvasCtx.moveTo(start.x, start.y);
+                    canvasCtx.lineTo(end.x, end.y);
+                    canvasCtx.stroke();
+                });
+
+                // Fingertip Glow Points
+                [p1, p2, p3, p4].forEach(pt => {
+                    canvasCtx.beginPath();
+                    canvasCtx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+                    canvasCtx.fillStyle = '#ffffff';
+                    canvasCtx.shadowBlur = 10;
+                    canvasCtx.shadowColor = theme.line;
+                    canvasCtx.fill();
+                });
+            }
+
+            // 5. Update & Render Balloon Particles
+            for (let i = balloons.length - 1; i >= 0; i--) {
+                balloons[i].update();
+                balloons[i].draw(canvasCtx);
+
+                if (balloons[i].alpha <= 0 || balloons[i].y < -50) {
+                    balloons.splice(i, 1);
+                }
+            }
+
+            canvasCtx.restore();
+        }
+
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+            maxNumHands: 2,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.7,
+            minTrackingConfidence: 0.7
+        });
+
+        hands.onResults(onResults);
+
+        const camera = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({ image: videoElement });
+            },
+            width: 1280,
+            height: 720
+        });
+
+        camera.start();
+
+        // Keyboard interaction for shooting balloons manually
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                shootBalloonsManual();
+            }
+        });
+    </script>
+</body>
+</html>

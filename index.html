@@ -342,7 +342,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   </div>
 
   <div class="stats rv">
-    <div class="stat"><strong data-n="5">0</strong><span data-i="st1">proyek web dan sistem</span></div>
+    <div class="stat"><strong data-n="7">0</strong><span data-i="st1">proyek web dan sistem</span></div>
     <div class="stat"><strong data-n="1">0</strong><span data-i="st2">paper riset</span></div>
     <div class="stat"><strong data-n="2">0</strong><span data-i="st3">kegiatan di luar kelas</span></div>
   </div>
@@ -461,7 +461,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 </div>
 
 <script>
-var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html";
+var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html";
 
 var T={
 id:{
@@ -525,7 +525,7 @@ var PROJECTS=[
   tag:{id:"Kebencanaan · Kesehatan",en:"Disaster response · Health"},
   desc:{id:"Ambulance And Local Information Network for Emergency. Petugas lapangan melaporkan pasien saat kejadian korban massal, sistem memilih rumah sakit tujuan dari sisa bed dan tingkat triase, lalu lokasi petugas terkirim agar ambulans bisa menjemput. Rumah sakit punya dashboard sendiri dengan login dan kapasitas bed.",
         en:"Ambulance And Local Information Network for Emergency. Field officers report patients during mass casualty incidents, the system picks the destination hospital from remaining beds and triage level, and the officer's location is sent so ambulances can find them. Each hospital has its own dashboard with login and bed capacity."}},
- {url:null,tech:{id:["Three.js","MediaPipe Hands","Suara"],en:["Three.js","MediaPipe Hands","Voice"]},
+ {url:CM_URL,tech:{id:["Three.js","MediaPipe Hands","Suara"],en:["Three.js","MediaPipe Hands","Voice"]},
   name:"Cyber Marionette AR",
   tag:{id:"AR · Visi komputer",en:"AR · Computer vision"},
   desc:{id:"Robot 3D bernama Kai R21 yang digerakkan lewat tangan memakai kamera. Ia menjawab pertanyaan dengan suara, menuruti perintah seperti melompat, dan merespons gestur halo, berdoa, dan OK.",
@@ -544,7 +544,17 @@ var PROJECTS=[
   name:"Ghost Mode",
   tag:{id:"Efek visual real-time",en:"Real-time visual effect"},
   desc:{id:"Efek menghilang tanpa green screen. Tubuh disegmentasi secara real-time, diganti dengan latar yang direkam, dan efek dipicu oleh gestur cubit jari. Tersedia versi web dan Python.",
-        en:"A disappearing effect without a green screen. The body is segmented in real time, replaced with a recorded background, and triggered by a finger pinch. Web and Python versions available."}}
+        en:"A disappearing effect without a green screen. The body is segmented in real time, replaced with a recorded background, and triggered by a finger pinch. Web and Python versions available."}},
+ {url:SURYA_URL,tech:{id:["Three.js","WebGL","Tekstur prosedural"],en:["Three.js","WebGL","Procedural textures"]},
+  name:"Tata Surya 3D",
+  tag:{id:"Simulasi 3D",en:"3D simulation"},
+  desc:{id:"Simulasi tata surya 3D di browser: Matahari dan enam planet berputar mengelilingi orbitnya dengan tekstur yang dibuat lewat kode, lengkap dengan cincin Saturnus dan latar bintang. Bisa diputar dan di-zoom dengan mouse.",
+        en:"A 3D solar system in the browser: the Sun and six planets orbit with textures generated in code, complete with Saturn's rings and a starfield. Rotate and zoom with the mouse."}},
+ {url:PORTAL_URL,tech:{id:["MediaPipe Hands","Canvas","JavaScript"],en:["MediaPipe Hands","Canvas","JavaScript"]},
+  name:"Portal Thermal",
+  tag:{id:"Interaksi tangan",en:"Hand interaction"},
+  desc:{id:"Efek portal interaktif layar penuh yang dikendalikan dua tangan lewat kamera. Rentangkan dan lepaskan jari seperti ketapel untuk menembakkan balon, dan jentikkan jari untuk mengganti warna latar.",
+        en:"A fullscreen interactive portal effect controlled by two hands through the camera. Stretch and release your fingers like a slingshot to fire balloons, and snap to change the background color."}}
 ];
 
 var SK=["HTML","CSS","JavaScript","Python","PyTorch","Firebase","Three.js","MediaPipe","Apps Script","Computer vision","Vision Transformer","Histopathology","Geolocation"];

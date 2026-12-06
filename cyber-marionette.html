@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Marionette AR - Voice & AI Assistant</title>
+  <style>
+    :root {
+      --line: rgba(0, 240, 255, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background-color: #06070c;
+      color: #e2e8f0;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 1;
+    }
+
+    /* Webcam Muka Terang */
+    #webcam {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      z-index: 1;
+      filter: brightness(1.25) contrast(1.1) saturate(1.15);
+    }
+
+    #three-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 3; pointer-events: none;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 4px, 6px 100%;
+    }
+
+    /* Subtitle & Toolbar */
+    #subtitle {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 10; max-width: 80vw;
+      padding: 8px 16px; border-radius: 12px; background: rgba(6,7,12,0.85); border: 1px solid var(--line);
+      font-size: 13px; text-align: center; display: none; backdrop-filter: blur(8px);
+    }
+
+    .control-toolbar {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%); z-index: 10;
+      display: flex; gap: 10px; align-items: center; justify-content: center;
+      flex-wrap: wrap; max-width: 95vw;
+      background: rgba(6, 7, 12, 0.85); padding: 8px 16px; border-radius: 30px;
+      border: 1px solid var(--line); backdrop-filter: blur(8px);
+    }
+
+    .btn-sci-fi {
+      background: rgba(255, 140, 0, 0.2);
+      border: 1px solid #ff8c00; color: #ffbb33;
+      padding: 8px 16px; font-family: inherit;
+      font-size: 11px; font-weight: bold; cursor: pointer;
+      border-radius: 20px; transition: all 0.2s ease; text-transform: uppercase;
+    }
+
+    .btn-sci-fi:hover {
+      background: rgba(255, 140, 0, 0.5); color: #fff;
+      box-shadow: 0 0 10px rgba(255, 140, 0, 0.7);
+    }
+
+    .btn-sci-fi.active {
+      background: rgba(0, 255, 170, 0.25); border-color: #00ffaa; color: #00ffaa;
+    }
+
+    .btn-voice { border-color: #00f0ff; color: #00f0ff; background: rgba(0, 240, 255, 0.2); }
+    .btn-voice.listening {
+      background: rgba(255, 0, 85, 0.4); border-color: #ff0055; color: #fff;
+      animation: pulse-red 1s infinite;
+    }
+
+    @keyframes pulse-red {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body><a href="index.html" style="position:fixed;top:10px;left:10px;z-index:99999;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(20,17,42,.85);border:1px solid #5b4fa8;border-radius:99px;padding:7px 14px;text-decoration:none">← Portofolio</a>
+
+  <!-- Stage AR 3D & Webcam -->
+  <div id="stage">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="three-canvas"></canvas>
+    <div class="scanlines"></div>
+  </div>
+
+  <!-- Element Subtitle -->
+  <div id="subtitle"></div>
+
+  <!-- Toolbar Kontrol Utama -->
+  <div class="control-toolbar">
+    <button class="btn-sci-fi btn-voice" id="btn-mic" onclick="toggleVoiceRecognition()">🎙️ Bicara Dengan Robot</button>
+    <button class="btn-sci-fi" id="btn-camera" onclick="toggleWebcam()">Nyalakan Kamera</button>
+    <button class="btn-sci-fi active" id="btn-mouse" onclick="toggleMouseMode()">Kontrol Mouse (Aktif)</button>
+    <button class="btn-sci-fi" id="btn-key" onclick="setApiKey()">🔑 Pasang Kunci AI</button>
+  </div>
+
+  <script>
+    // ========================================================
+    // 1. THREE.JS SCENE SETUP & CLOCK
+    // ========================================================
+    const clock = new THREE.Clock();
+    const canvas = document.getElementById('three-canvas');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0, 10);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const ambLight = new THREE.AmbientLight(0x334466, 1.6);
+    scene.add(ambLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    sunLight.position.set(6, 12, 8);
+    scene.add(sunLight);
+
+    const orangeLight = new THREE.PointLight(0xff8c00, 3, 25);
+    orangeLight.position.set(-3.5, 1, 3);
+    scene.add(orangeLight);
+
+    const cyanLight = new THREE.PointLight(0x00f0ff, 3, 25);
+    cyanLight.position.set(2, 2, 4);
+    scene.add(cyanLight);
+
+
+    // ========================================================
+    // 2. MODEL ROBOT TEGAK & KAKI MENAPAK
+    // ========================================================
+    const robotRoot = new THREE.Group();
+    scene.add(robotRoot);
+    robotRoot.position.set(-2.8, -1.5, 0);
+
+    const matArmor = new THREE.MeshStandardMaterial({ color: 0x3a4868, metalness: 0.75, roughness: 0.28 });
+    const matDark = new THREE.MeshStandardMaterial({ color: 0x181c26, metalness: 0.85, roughness: 0.4 });
+    const matOrange = new THREE.MeshStandardMaterial({ color: 0xff6600, emissive: 0xff4400, emissiveIntensity: 0.7 });
+    const matCyanGlow = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+
+    const torso = new THREE.Group();
+    robotRoot.add(torso);
+
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.0, 0.6), matArmor);
+    chest.position.y = 1.0;
+    torso.add(chest);
+
+    const reactor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 16), matCyanGlow);
+    reactor.rotation.x = Math.PI / 2;
+    reactor.position.set(0, 1.1, 0.31);
+    torso.add(reactor);
+
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.75, 0);
+    torso.add(headGroup);
+
+    const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.52), matDark);
+    headGroup.add(headBox);
+
+    const faceDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.4), matCyanGlow);
+    faceDisplay.position.set(0, 0, 0.27);
+    headGroup.add(faceDisplay);
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x002244 });
+    const eyeLeft = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), eyeMat);
+    eyeLeft.position.set(-0.14, 0.02, 0.28);
+    headGroup.add(eyeLeft);
+
+    const eyeRight = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.11), eyeMat);
+    eyeRight.position.set(0.14, 0.02, 0.28);
+    headGroup.add(eyeRight);
+
+    const rShoulder = new THREE.Group();
+    rShoulder.position.set(0.65, 1.4, 0);
+    torso.add(rShoulder);
+    rShoulder.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.32, 0.38), matOrange));
+
+    const rUpperArm = new THREE.Group();
+    rShoulder.add(rUpperArm);
+    const rUpperMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.55, 12), matArmor);
+    rUpperMesh.position.y = -0.28;
+    rUpperArm.add(rUpperMesh);
+
+    const rElbow = new THREE.Group();
+    rElbow.position.y = -0.6;
+    rUpperArm.add(rElbow);
+    const rForearmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.22), matDark);
+    rForearmMesh.position.y = -0.28;
+    rElbow.add(rForearmMesh);
+
+    const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), matCyanGlow);
+    rHand.position.y = -0.6;
+    rElbow.add(rHand);
+
+    const lShoulder = new THREE.Group();
+    lShoulder.position.set(-0.65, 1.4, 0);
+    torso.add(lShoulder);
+    lShoulder.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.32, 0.38), matOrange));
+
+    const lUpperArm = new THREE.Group();
+    lShoulder.add(lUpperArm);
+    const lUpperMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.55, 12), matArmor);
+    lUpperMesh.position.y = -0.28;
+    lUpperArm.add(lUpperMesh);
+
+    const lElbow = new THREE.Group();
+    lElbow.position.y = -0.6;
+    lUpperArm.add(lElbow);
+    const lForearmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.22), matDark);
+    lForearmMesh.position.y = -0.28;
+    lElbow.add(lForearmMesh);
+
+    const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), matCyanGlow);
+    lHand.position.y = -0.6;
+    lElbow.add(lHand);
+
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.26, 0.45), matDark);
+    pelvis.position.y = 0.4;
+    torso.add(pelvis);
+
+    const rLeg = new THREE.Group();
+    rLeg.position.set(0.32, 0.3, 0);
+    torso.add(rLeg);
+    const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.75, 0.3), matArmor);
+    rThigh.position.y = -0.38;
+    rLeg.add(rThigh);
+    const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.5), matOrange);
+    rBoot.position.set(0, -0.85, 0.08);
+    rLeg.add(rBoot);
+
+    const lLeg = new THREE.Group();
+    lLeg.position.set(-0.32, 0.3, 0);
+    torso.add(lLeg);
+    const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.75, 0.3), matArmor);
+    lThigh.position.y = -0.38;
+    lLeg.add(lThigh);
+    const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.5), matOrange);
+    lBoot.position.set(0, -0.85, 0.08);
+    lLeg.add(lBoot);
+
+    const robotAttachmentJoints = [rHand, headGroup, torso, lHand, pelvis];
+
+
+    // ==========================================================
+    // 3. TALI MARIONET HOLOGRAFIK
+    // ==========================================================
+    const handNodes = [];
+    const nodeGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+    const nodeMaterial = new THREE.MeshBasicMaterial({ color: 0x00ffcc });
+
+    for (let i = 0; i < 21; i++) {
+      const n = new THREE.Mesh(nodeGeometry, nodeMaterial);
+      n.visible = false;
+      scene.add(n);
+      handNodes.push(n);
+    }
+
+    const fingerTipIndices = [4, 8, 12, 16, 20];
+    const puppetStrings = [];
+    const STRING_POINTS = 25;
+    const stringMat = new THREE.LineBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.85 });
+
+    for (let i = 0; i < fingerTipIndices.length; i++) {
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STRING_POINTS * 3), 3));
+      const line = new THREE.Line(geom, stringMat);
+      line.visible = false;
+      scene.add(line);
+      puppetStrings.push(line);
+    }
+
+
+    // ========================================================
+    // 4. PERGERAKAN ROBOT & VARIABLE UTAMA
+    // ========================================================
+    let targetRobotPos = new THREE.Vector3(-2.8, -1.5, 0);
+    let targetTorsoRotY = 0.15;
+    let targetTorsoRotX = 0;
+    let targetRShoulderZ = 0.2;
+    let targetLShoulderZ = -0.2;
+    let targetRShoulderX = 0;
+    let targetRElbowZ = 0.1;
+    let targetLElbowZ = -0.1;
+    let targetHeadRotY = 0;
+    let targetHeadRotX = 0;
+
+    let isWaving = false;
+    let waveStartTime = 0;
+    let isTrackingActive = false;
+
+    let applyHandPoseToRobot = function(landmarks) {
+      if (isWaving) return;
+      isTrackingActive = true;
+
+      const middle = landmarks[12];
+      const thumb = landmarks[4];
+      const index = landmarks[8];
+
+      const handX = (0.5 - middle.x) * 4;
+
+      targetRobotPos.x = THREE.MathUtils.clamp(-2.8 + (handX * 0.3), -3.8, -1.8);
+      targetRobotPos.y = -1.5;
+
+      const tiltX = (index.x - landmarks[20].x);
+      targetTorsoRotY = THREE.MathUtils.clamp(0.15 + (tiltX * 1.5), -0.5, 0.8);
+
+      const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+      if (pinchDist < 0.08) {
+        targetRShoulderZ = 1.2;
+        targetLShoulderZ = -1.2;
+      } else {
+        targetRShoulderZ = THREE.MathUtils.lerp(0.2, 1.2, (0.5 - middle.y));
+        targetLShoulderZ = -0.3;
+      }
+
+      targetHeadRotY = THREE.MathUtils.clamp((index.x - 0.5) * 1.2, -0.8, 0.8);
+      targetHeadRotX = THREE.MathUtils.clamp(-(index.y - 0.5) * 0.8, -0.4, 0.4);
+    };
+
+    const jointWorldPos = new THREE.Vector3();
+    function updatePuppetCurves() {
+      fingerTipIndices.forEach((fingerIdx, i) => {
+        const fingerNode = handNodes[fingerIdx];
+        const robotJoint = robotAttachmentJoints[i];
+        if (!fingerNode || !robotJoint) return;
+
+        robotJoint.getWorldPosition(jointWorldPos);
+        const pHand = fingerNode.position;
+
+        const midPoint = new THREE.Vector3(
+          (pHand.x + jointWorldPos.x) * 0.5,
+          Math.min(pHand.y, jointWorldPos.y) - 0.5,
+          (pHand.z + jointWorldPos.z) * 0.5
+        );
+
+        const curve = new THREE.QuadraticBezierCurve3(pHand, midPoint, jointWorldPos);
+        const pts = curve.getPoints(STRING_POINTS - 1);
+
+        const posAttr = puppetStrings[i].geometry.attributes.position;
+        const array = posAttr.array;
+        for (let j = 0; j < pts.length; j++) {
+          array[j * 3] = pts[j].x;
+          array[j * 3 + 1] = pts[j].y;
+          array[j * 3 + 2] = pts[j].z;
+        }
+        posAttr.needsUpdate = true;
+        puppetStrings[i].visible = true;
+      });
+    }
+
+
+    // ========================================================
+    // 5. WEBCAM & MEDIAPIPE HANDS
+    // ========================================================
+    const videoElem = document.getElementById('webcam');
+    let isCameraActive = false;
+    let cameraStream = null;
+    let animationFrameId = null;
+
+    const handsTracker = new Hands({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    handsTracker.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.6
+    });
+
+    handsTracker.onResults((results) => {
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+
+        landmarks.forEach((lm, idx) => {
+          const x = (0.5 - lm.x) * 10 * (window.innerWidth / window.innerHeight);
+          const y = (0.5 - lm.y) * 10;
+          const z = (-lm.z || 0) * 8 + 1.2;
+
+          handNodes[idx].position.set(x, y, z);
+          handNodes[idx].visible = true;
+        });
+
+        applyHandPoseToRobot(landmarks);
+        updatePuppetCurves();
+      } else {
+        handNodes.forEach(n => n.visible = false);
+        puppetStrings.forEach(s => s.visible = false);
+      }
+    });
+
+    async function processVideoFrame() {
+      if (isCameraActive && videoElem.readyState >= 2) {
+        await handsTracker.send({ image: videoElem });
+      }
+      if (isCameraActive) {
+        animationFrameId = requestAnimationFrame(processVideoFrame);
+      }
+    }
+
+    async function toggleWebcam() {
+      const btn = document.getElementById('btn-camera');
+
+      if (isCameraActive) {
+        isCameraActive = false;
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+          cameraStream = null;
+        }
+        videoElem.srcObject = null;
+        btn.innerText = "Nyalakan Kamera";
+        btn.classList.remove('active');
+        return;
+      }
+
+      btn.innerText = "MEMINTA IZIN...";
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 1280, height: 720, facingMode: "user" }
+        });
+        videoElem.srcObject = cameraStream;
+        await videoElem.play();
+
+        isCameraActive = true;
+        btn.innerText = "Matikan Kamera";
+        btn.classList.add('active');
+
+        if (isMouseControl) toggleMouseMode();
+        processVideoFrame();
+
+      } catch (err) {
+        alert("Gagal membuka kamera!");
+      }
+    }
+
+
+    // ========================================================
+    // 6. KONTROL MOUSE
+    // ========================================================
+    let isMouseControl = true;
+
+    function toggleMouseMode() {
+      isMouseControl = !isMouseControl;
+      const btn = document.getElementById('btn-mouse');
+      if (isMouseControl) {
+        btn.classList.add('active');
+        btn.innerText = "Kontrol Mouse (Aktif)";
+      } else {
+        btn.classList.remove('active');
+        btn.innerText = "Kontrol Mouse (Mati)";
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseControl || isWaving) return;
+
+      const normX = (e.clientX / window.innerWidth) * 2 - 1;
+      const normY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      const simHandX = normX * 3 + 1.5;
+      const simHandY = normY * 2;
+
+      fingerTipIndices.forEach((fIdx, i) => {
+        const spreadX = (i - 2) * 0.4;
+        handNodes[fIdx].position.set(simHandX + spreadX, simHandY, 1.0);
+        handNodes[fIdx].visible = true;
+      });
+
+      targetRobotPos.x = THREE.MathUtils.clamp(-2.8 + (normX * 0.8), -3.6, -2.0);
+      targetRobotPos.y = -1.5;
+      targetTorsoRotY = 0.15 + (normX * 0.4);
+
+      targetRShoulderZ = 0.3 + Math.abs(normX) * 0.8;
+      targetRElbowZ = 0.2 + normY * 0.4;
+      targetHeadRotY = normX * 0.8;
+      targetHeadRotX = -normY * 0.4;
+
+      updatePuppetCurves();
+    });
+
+
+    // ========================================================
+    // 7. ADD-ON ASISTEN ROBOT (CLAUDE AI, AKSI, SUARA, SUBTITLE)
+    // ========================================================
+    let isSpeaking = false, isThinking = false;
+    const chatHistory = [];
+    const SYSTEM_PROMPT = "Kamu adalah robot asisten marionet siber ciptaan Josua Kasea Siregar. Jawab selalu dalam bahasa Indonesia, ramah, dan sangat singkat (maksimal 2-3 kalimat) karena jawabanmu dibacakan dengan suara. Jangan pakai markdown, daftar, atau emoji.";
+
+    function showSubtitle(text) {
+      const el = document.getElementById('subtitle');
+      el.innerText = text;
+      el.style.display = 'block';
+      clearTimeout(showSubtitle.t);
+      showSubtitle.t = setTimeout(() => { el.style.display = 'none'; }, Math.max(4000, text.length * 70));
+    }
+
+    function refreshKeyBtn() {
+      document.getElementById('btn-key').innerText = localStorage.getItem('anthropic_key') ? '🔑 AI Claude: Aktif' : '🔑 Pasang Kunci AI';
+    }
+
+    function setApiKey() {
+      const k = prompt('Tempel API key Anthropic (disimpan hanya di browser ini). Kosongkan untuk menghapus:', localStorage.getItem('anthropic_key') || '');
+      if (k === null) return;
+      if (k.trim()) localStorage.setItem('anthropic_key', k.trim()); else localStorage.removeItem('anthropic_key');
+      refreshKeyBtn();
+    }
+    refreshKeyBtn();
+
+    function speakText(text) {
+      showSubtitle('🤖 ' + text);
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'id-ID'; u.pitch = 0.95; u.rate = 1.0;
+      u.onstart = () => { isSpeaking = true; };
+      u.onend = u.onerror = () => { isSpeaking = false; };
+      window.speechSynthesis.speak(u);
+    }
+
+    function robotWave(msg = "Halo! Saya robot ciptaan Josua Kasea Siregar. Silakan tanyakan apa saja pada saya.") {
+      if (isWaving) return;
+      endAction();
+      isWaving = true;
+      waveStartTime = clock.getElapsedTime();
+      speakText(msg);
+    }
+
+    // Daftar perintah termasuk regex pendeteksi sapaan nama
+    const COMMANDS = [
+      { re: /\b(diam|berhenti|stop|cukup)\b/i, act: 'stop', say: 'Baik, aku berhenti.' },
+      { re: /\b(me)?(lompat|loncat)\b/i, act: 'lompat', say: 'Hup!' },
+      { re: /\b(joget|menari|nari|dansa|berdansa|goyang)\b/i, act: 'menari', say: 'Ayo berjoget!' },
+      { re: /\b(putar|berputar|memutar|muter)\b/i, act: 'putar', say: 'Aku berputar!' },
+      { re: /\b(angkat tangan|hore)\b/i, act: 'angkat', say: 'Hore!' },
+      { re: /\b(jalan|berjalan|melangkah)\b/i, act: 'jalan', say: 'Aku berjalan di tempat.' },
+      { re: /\b(sapa|halo|hai)\b\s+(nama\s+saya\s+|saya\s+|aku\s+)?([a-zA-ZA-Za-z]+)/i, act: 'sapa_nama' },
+      { re: /\b(sapa|lambai|lambaikan|hal+o|hai)\b/i, wave: true }
+    ];
+
+    // ========================================================
+    // INTEGRASI FUNGSI PROCESSINPUT (DENGAN SAPAAN PENUH SEMANGAT)
+    // ========================================================
+    function processInput(inputTeks) {
+      for (const cmd of COMMANDS) {
+        const match = inputTeks.match(cmd.re);
+        
+        if (match) {
+          // Jika perintah adalah sapa_nama
+          if (cmd.act === 'sapa_nama') {
+            const nama = match[3]; 
+            // Pesan hangat sesuai permintaan
+            const pesan = `Halo ${nama}, bagaimana kabar kamu? Semoga selalu semangat yaaa dan aku akan selalu mendukung kamu. Jaga kersehatannya juga!`;
+            
+            console.log(pesan);
+            robotWave(pesan);
+            return true;
+          }
+
+          if (cmd.wave) {
+            robotWave('Halo juga!');
+            return true;
+          }
+
+          // Untuk perintah biasa lainnya
+          if (cmd.act) {
+            doAction(cmd.act);
+          }
+
+          if (cmd.say) {
+            console.log(cmd.say);
+            speakText(cmd.say);
+          }
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function localAnswer(lower) {
+      const now = new Date();
+      if (/jam berapa|pukul berapa/.test(lower)) return 'Sekarang pukul ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '.';
+      if (/hari apa|tanggal berapa|hari ini/.test(lower)) return 'Hari ini ' + now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+      if (/siapa (kamu|anda)|namamu/.test(lower)) return 'Aku robot marionet siber, asisten suaramu. Tanyakan apa saja, atau suruh aku lompat, joget, dan berputar.';
+      return null;
+    }
+
+    async function askClaude(query) {
+      const key = localStorage.getItem('anthropic_key');
+      if (!key) return null;
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-haiku-4-5-20251001',
+            max_tokens: 300,
+            system: SYSTEM_PROMPT,
+            messages: [...chatHistory.slice(-6), { role: 'user', content: query }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) { console.warn('API error:', data); return null; }
+        const text = (data.content || []).map(c => c.text || '').join(' ').trim();
+        if (text) chatHistory.push({ role: 'user', content: query }, { role: 'assistant', content: text });
+        return text || null;
+      } catch (err) { console.warn(err); return null; }
+    }
+
+    async function wikiAnswer(lower) {
+      const topic = lower.replace(/^(apa itu|apa yang dimaksud dengan|siapa itu|siapa|apa|jelaskan|ceritakan tentang|ceritakan)\s+/, '');
+      try {
+        const r = await (await fetch(`https://id.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json();
+        if (r[1] && r[1][0]) {
+          const d = await (await fetch(`https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(r[1][0])}`)).json();
+          if (d.extract) return d.extract.split('. ').slice(0, 2).join('. ');
+        }
+      } catch (err) {}
+      return null;
+    }
+
+    async function processVoiceCommand(query) {
+      showSubtitle('🗣️ ' + query);
+      const lower = query.toLowerCase().replace(/[?!.,]/g, '').trim();
+
+      // Coba jalankan perintah dari processInput terlebih dahulu
+      const isCommandExecuted = processInput(lower);
+      if (isCommandExecuted) return;
+
+      if (/pencipta|diciptakan|pembuat|siapa yang membuat|josua/.test(lower)) {
+        speakText('Saya diciptakan oleh Josua Kasea Siregar anak biomedis angkatan 2025 kelas TBO6A.');
+        return;
+      }
+
+      isThinking = true;
+      try {
+        const answer = localAnswer(lower) || await askClaude(query) || await wikiAnswer(lower);
+        speakText(answer || `Maaf, saya belum menemukan jawaban untuk ${query}. Coba tanyakan dengan cara lain.`);
+      } finally { isThinking = false; }
+    }
+
+    // ---------- Pengenalan Suara (Speech Recognition) ----------
+    let recognition = null;
+    let isListening = false;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.lang = 'id-ID';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        const btn = document.getElementById('btn-mic');
+        btn.classList.add('listening');
+        btn.innerText = "🔴 Mendengarkan...";
+      };
+
+      recognition.onresult = async (event) => {
+        const transcript = event.results[0][0].transcript;
+        await processVoiceCommand(transcript);
+      };
+
+      recognition.onerror = () => { stopListeningState(); };
+      recognition.onend = () => { stopListeningState(); };
+    }
+
+    function stopListeningState() {
+      isListening = false;
+      const btn = document.getElementById('btn-mic');
+      btn.classList.remove('listening');
+      btn.innerText = "🎙️ Bicara Dengan Robot";
+    }
+
+    function toggleVoiceRecognition() {
+      if (!recognition) {
+        alert("Browser Anda tidak mendukung pencarian suara.");
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+
+
+    // ---------- Animasi Aksi Robot ----------
+    let currentAction = null;
+    const ACTION_DURATION = { lompat: 1.2, menari: 6, putar: 1.8, angkat: 3, jalan: 4 };
+
+    function endAction() {
+      if (currentAction && currentAction.name === 'putar') torso.rotation.y = targetTorsoRotY;
+      currentAction = null;
+      lShoulder.rotation.x = 0;
+    }
+
+    function doAction(name) {
+      endAction();
+      if (name === 'stop') return;
+      isWaving = false;
+      currentAction = { name, start: clock.getElapsedTime() };
+    }
+
+    function updateAction(time) {
+      const a = currentAction;
+      if (!a) return;
+      const e = time - a.start;
+      const p = e / ACTION_DURATION[a.name];
+      if (p >= 1) { endAction(); return; }
+      const baseY = targetRobotPos.y;
+      const L = THREE.MathUtils.lerp;
+
+      if (a.name === 'lompat') {
+        const air = p > 0.15;
+        robotRoot.position.y = baseY + (air ? 1.4 * Math.sin((p - 0.15) / 0.85 * Math.PI) : -0.2 * Math.sin(p / 0.15 * Math.PI));
+        rShoulder.rotation.z = L(rShoulder.rotation.z, air ? 2.6 : 0.2, 0.3);
+        lShoulder.rotation.z = L(lShoulder.rotation.z, air ? -2.6 : -0.2, 0.3);
+        rLeg.rotation.x = lLeg.rotation.x = air ? -0.4 : 0;
+      } else if (a.name === 'menari') {
+        const s = Math.sin(e * 8);
+        robotRoot.position.y = baseY + Math.abs(s) * 0.15;
+        torso.rotation.y = 0.15 + Math.sin(e * 4) * 0.5;
+        rShoulder.rotation.z = 1.6 + s * 0.7;
+        lShoulder.rotation.z = -(1.6 - s * 0.7);
+        rLeg.rotation.x = s * 0.35;
+        lLeg.rotation.x = -s * 0.35;
+        headGroup.rotation.x = Math.sin(e * 8) * 0.2;
+      } else if (a.name === 'putar') {
+        torso.rotation.y = targetTorsoRotY + (p * p * (3 - 2 * p)) * Math.PI * 2;
+        rShoulder.rotation.z = 1.2;
+        lShoulder.rotation.z = -1.2;
+      } else if (a.name === 'angkat') {
+        rShoulder.rotation.z = L(rShoulder.rotation.z, 2.9 + Math.sin(e * 10) * 0.12, 0.25);
+        lShoulder.rotation.z = L(lShoulder.rotation.z, -2.9 - Math.sin(e * 10) * 0.12, 0.25);
+      } else if (a.name === 'jalan') {
+        const s = Math.sin(e * 8);
+        robotRoot.position.y = baseY + Math.abs(s) * 0.05;
+        rLeg.rotation.x = s * 0.5;
+        lLeg.rotation.x = -s * 0.5;
+        rShoulder.rotation.x = -s * 0.4;
+        lShoulder.rotation.x = s * 0.4;
+      }
+    }
+
+
+    // ---------- Hook Render Loop ----------
+    const _origRender = renderer.render.bind(renderer);
+    renderer.render = function (sc, cam) {
+      const t = clock.getElapsedTime();
+      updateAction(t);
+      if (isThinking) headGroup.rotation.y = Math.sin(t * 3) * 0.35;
+      faceDisplay.scale.y = isSpeaking ? 0.7 + Math.abs(Math.sin(t * 14)) * 0.5 : 1;
+      if (isSpeaking) headGroup.rotation.x += Math.sin(t * 10) * 0.02;
+      _origRender(sc, cam);
+    };
+
+
+    // ---------- Deteksi Gestur Melambai Tangan ----------
+    const waveHist = [];
+    let lastWaveTime = 0;
+
+    function detectWaveGesture(lm) {
+      const now = performance.now();
+      const open = [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => lm[t].y < lm[p].y);
+      if (!open) { waveHist.length = 0; return; }
+      waveHist.push({ t: now, x: lm[9].x });
+      while (waveHist.length && now - waveHist[0].t > 1200) waveHist.shift();
+      if (waveHist.length < 8 || isWaving || now - lastWaveTime < 5000) return;
+
+      let flips = 0, dir = 0, ref = waveHist[0].x, minX = 1, maxX = 0;
+      for (const p of waveHist) {
+        minX = Math.min(minX, p.x);
+        maxX = Math.max(maxX, p.x);
+        const d = p.x - ref;
+        if (Math.abs(d) > 0.03) {
+          const nd = Math.sign(d);
+          if (dir && nd !== dir) flips++;
+          dir = nd;
+          ref = p.x;
+        }
+      }
+      if (flips >= 2 && maxX - minX > 0.08) {
+        lastWaveTime = now;
+        waveHist.length = 0;
+        robotWave('Halo juga apa kabar kamu sayangku nazmi !');
+      }
+    }
+
+    const _origApplyHandPose = applyHandPoseToRobot;
+    applyHandPoseToRobot = function (landmarks) {
+      detectWaveGesture(landmarks);
+      _origApplyHandPose(landmarks);
+    };
+
+
+    // ========================================================
+    // 8. UTAMA RENDER LOOP & RESIZE EVENT
+    // ========================================================
+    function renderLoop() {
+      requestAnimationFrame(renderLoop);
+
+      const time = clock.getElapsedTime();
+      const lerpFactor = 0.12;
+
+      if (isWaving) {
+        const elapsed = time - waveStartTime;
+        if (elapsed < 3.2) {
+          targetRShoulderZ = 2.4;
+          targetRShoulderX = Math.sin(elapsed * 12) * 0.4;
+          targetHeadRotY = 0.2;
+        } else {
+          isWaving = false;
+          targetRShoulderX = 0;
+          targetRShoulderZ = 0.2;
+        }
+      }
+
+      const moveSpeed = Math.abs(robotRoot.position.x - targetRobotPos.x);
+      if ((moveSpeed > 0.005 || isWaving) && !currentAction) {
+        rLeg.rotation.x = Math.sin(time * 8) * 0.25;
+        lLeg.rotation.x = -Math.sin(time * 8) * 0.25;
+      } else if (!currentAction) {
+        rLeg.rotation.x = THREE.MathUtils.lerp(rLeg.rotation.x, 0, lerpFactor);
+        lLeg.rotation.x = THREE.MathUtils.lerp(lLeg.rotation.x, 0, lerpFactor);
+      }
+
+      if (Math.sin(time * 2.5) > 0.96) {
+        eyeLeft.scale.y = 0.08;
+        eyeRight.scale.y = 0.08;
+      } else {
+        eyeLeft.scale.y = 1.0;
+        eyeRight.scale.y = 1.0;
+      }
+
+      robotRoot.position.lerp(targetRobotPos, lerpFactor);
+      torso.rotation.y = THREE.MathUtils.lerp(torso.rotation.y, targetTorsoRotY, lerpFactor);
+      torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, targetTorsoRotX, lerpFactor);
+
+      rShoulder.rotation.z = THREE.MathUtils.lerp(rShoulder.rotation.z, targetRShoulderZ, lerpFactor);
+      rShoulder.rotation.x = THREE.MathUtils.lerp(rShoulder.rotation.x, targetRShoulderX, lerpFactor);
+      rElbow.rotation.z = THREE.MathUtils.lerp(rElbow.rotation.z, targetRElbowZ, lerpFactor);
+
+      lShoulder.rotation.z = THREE.MathUtils.lerp(lShoulder.rotation.z, targetLShoulderZ, lerpFactor);
+      lElbow.rotation.z = THREE.MathUtils.lerp(lElbow.rotation.z, targetLElbowZ, lerpFactor);
+
+      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, targetHeadRotY, lerpFactor);
+      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, targetHeadRotX, lerpFactor);
+
+      const pulse = 0.85 + Math.sin(time * 4) * 0.15;
+      reactor.scale.set(pulse, pulse, pulse);
+
+      if (isTrackingActive || isMouseControl || isWaving || currentAction) {
+        updatePuppetCurves();
+      }
+
+      renderer.render(scene, camera);
+    }
+    renderLoop();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
