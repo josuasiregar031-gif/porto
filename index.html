@@ -287,31 +287,39 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   setTimeout(ok,4000);
   var amb=null,lastTick=-1;
   function ac(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!AC){AC=new C();AC.onstatechange=sync}return AC}catch(e){return null}}
-  function sync(){if(!AC)return;var run=AC.state==="running";el.classList.toggle("mute",!run);if(run&&!amb&&!opening)startAmb()}
-  /* dengung sistem selama lensa berputar: nada naik mengikuti persen, plus bip tiap 4% */
+  function sync(){if(!AC)return;var run=AC.state==="running";el.classList.toggle("mute",!run);if(run&&!amb&&!opening&&!ready)startAmb()}
+  /* suara berputar selama lensa memutar: desau kipas/rotor yang makin cepat dan makin tinggi, berkeliling kiri-kanan */
   function startAmb(){
     try{
       var a=ac();if(!a||amb)return;var t=a.currentTime;
-      var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.8);g.connect(a.destination);
-      var f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=300;f.Q.value=5;f.connect(g);
-      var o1=a.createOscillator(),o2=a.createOscillator();o1.type="sawtooth";o2.type="sine";o1.frequency.value=70;o2.frequency.value=140;
-      var lf=a.createOscillator(),lg=a.createGain();lf.frequency.value=5;lg.gain.value=.04;lf.connect(lg);lg.connect(g.gain);
-      o1.connect(f);o2.connect(f);o1.start();o2.start();lf.start();
-      amb={g:g,f:f,o1:o1,o2:o2,lf:lf};
+      var out=a.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.5,t+.6);
+      var pan=a.createStereoPanner?a.createStereoPanner():null;
+      if(pan){pan.connect(a.destination);out.connect(pan)}else out.connect(a.destination);
+      var nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      var ns=a.createBufferSource();ns.buffer=nb;ns.loop=true;
+      var bp=a.createBiquadFilter();bp.type="bandpass";bp.frequency.value=400;bp.Q.value=1.4;
+      var wg=a.createGain();wg.gain.value=.14;
+      var am=a.createOscillator(),ag=a.createGain();am.frequency.value=2;ag.gain.value=.12;am.connect(ag);ag.connect(wg.gain);
+      ns.connect(bp);bp.connect(wg);wg.connect(out);
+      var o=a.createOscillator(),og=a.createGain();o.type="sine";o.frequency.value=120;og.gain.value=.07;o.connect(og);og.connect(out);
+      var pl=a.createOscillator(),pg=a.createGain();pl.frequency.value=.8;pg.gain.value=.85;if(pan){pl.connect(pg);pg.connect(pan.pan)}
+      ns.start();am.start();o.start();pl.start();
+      amb={out:out,bp:bp,am:am,ag:ag,o:o,pl:pl,ns:ns};
     }catch(e){}
   }
-  function blip(v){
-    if(!AC||AC.state!=="running")return;
-    try{var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=700+v*14;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.09)}catch(e){}
-  }
+  function blip(){}
   function stopAmb(){
-    if(!amb||!AC)return;try{var t=AC.currentTime;amb.g.gain.cancelScheduledValues(t);amb.g.gain.setValueAtTime(Math.max(amb.g.gain.value,.0001),t);amb.g.gain.exponentialRampToValueAtTime(.0001,t+.5);[amb.o1,amb.o2,amb.lf].forEach(function(o){o.stop(t+.6)})}catch(e){}amb=null;
+    if(!amb||!AC)return;
+    try{var t=AC.currentTime;amb.out.gain.cancelScheduledValues(t);amb.out.gain.setValueAtTime(Math.max(amb.out.gain.value,.0001),t);amb.out.gain.exponentialRampToValueAtTime(.0001,t+.45);
+      amb.o.frequency.setTargetAtTime(90,t,.15);amb.am.frequency.setTargetAtTime(3,t,.15);
+      [amb.ns,amb.am,amb.o,amb.pl].forEach(function(n){n.stop(t+.55)})}catch(e){}
+    amb=null;
   }
   function unlock(){var a=ac();if(!a)return;if(a.state!=="running"){a.resume().then(sync,function(){})}else sync()}
   function set(v){p=v;pct.textContent=("00"+Math.round(v)).slice(-3);arc.style.strokeDashoffset=100-v;bar.style.transform="scaleX("+(v/100)+")";
-    if(amb&&AC){var t=AC.currentTime;amb.o1.frequency.setTargetAtTime(70+v*2.6,t,.1);amb.o2.frequency.setTargetAtTime(140+v*5.2,t,.1);amb.f.frequency.setTargetAtTime(300+v*22,t,.1)}
+    if(amb&&AC){var t=AC.currentTime,r=v/100;amb.am.frequency.setTargetAtTime(2+r*r*18,t,.12);amb.ag.gain.setTargetAtTime(.08+r*.08,t,.12);amb.bp.frequency.setTargetAtTime(380+r*2200,t,.12);amb.o.frequency.setTargetAtTime(120+r*r*560,t,.12);amb.pl.frequency.setTargetAtTime(.8+r*r*3.2,t,.12)}
     var k=Math.floor(v/4);if(k!==lastTick){lastTick=k;blip(v)}}
-  /* suara sistem: dibuat lewat kode (tanpa file), dimainkan saat masuk */
+  /* suara masuk lama (tidak dipakai lagi) */
   function sfx(){
     try{
       var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -330,11 +338,11 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
     setTimeout(function(){root.classList.add("reveal")},700);
     setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);root.classList.remove("introing")},1800);
   }
-  function enter(){if(!ready||opening)return;stopAmb();sfx();open()}
+  function enter(){if(!ready||opening)return;open()}
   function loop(now){
     if(opening)return;
     var e=now-t0;
-    if(e>=MIN&&loaded){p+=(100-p)*.22+.6;if(p>=99.5){set(100);ready=true;el.classList.add("ready");return}set(p)}
+    if(e>=MIN&&loaded){p+=(100-p)*.22+.6;if(p>=99.5){set(100);ready=true;stopAmb();el.classList.remove("mute");el.classList.add("ready");return}set(p)}
     else set(Math.max(p,92*(1-Math.pow(1-Math.min(1,e/MIN),3))));
     requestAnimationFrame(loop);
   }
