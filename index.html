@@ -212,6 +212,31 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 #intro.port .hx{width:360px;height:600px;margin:-300px 0 0 -180px}
 #intro.warp .hx{transform:scale(calc(var(--s,1)*3.6));filter:blur(9px) brightness(2);opacity:0}
 .hx>*{position:absolute}
+#intro .hx{display:none}
+.bgi{position:absolute;inset:0;z-index:1;transition:transform 1s cubic-bezier(.7,0,1,.5),filter 1s ease-in,opacity .8s ease-in .2s}
+#intro.warp .bgi{transform:scale(2.4);filter:blur(9px) brightness(2);opacity:0}
+.bgi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1) contrast(1.05)}
+#intro.port .bgi img{object-position:63% 50%}
+.bgvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 42%,transparent 55%,rgba(2,6,15,.88) 100%),linear-gradient(transparent 62%,rgba(2,6,15,.8))}
+.bgfx{position:absolute;width:0;height:0;--r:calc(var(--is,1)*30px)}
+.bgfx .ring{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);border:2px solid #aef0ff;border-radius:50%;opacity:0;box-shadow:0 0 12px rgba(143,232,255,.8)}
+.bgfx.on .ring{animation:bgring 1.1s ease-out infinite}
+.bgfx.on .ring.r2{animation-delay:.55s}
+@keyframes bgring{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.7);opacity:0}}
+.bgfx .sl{position:absolute;left:calc(var(--r)*-.9);width:calc(var(--r)*1.8);height:2px;top:calc(var(--r)*-.8);background:#fff;box-shadow:0 0 12px #bff4ff,0 0 4px #fff;opacity:0}
+#intro.scan #inFp .sl{opacity:1;animation:bgsl .7s ease-in-out infinite alternate}
+@keyframes bgsl{to{top:calc(var(--r)*.8)}}
+#intro.grant .bgfx .ring{border-color:var(--ok);box-shadow:0 0 12px var(--ok)}
+.bgHud{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 5vh);display:flex;flex-direction:column;align-items:center;gap:9px;z-index:3;pointer-events:none}
+.bgst{font-size:clamp(10px,1.5vmin,13px);letter-spacing:.3em;text-transform:uppercase;color:var(--c);text-shadow:0 0 10px rgba(47,212,255,.9);text-align:center;padding:0 12px}
+.bgBar{display:flex;gap:4px}
+.bgBar i{display:block;width:clamp(14px,2.2vmin,22px);height:5px;background:rgba(18,56,95,.8)}
+.bgBar i.on{background:var(--c);box-shadow:0 0 7px var(--c)}
+#intro.ready .bgBar i.on{background:var(--ok);box-shadow:0 0 7px var(--ok)}
+.bgPct{font-size:clamp(26px,5.2vmin,46px);font-weight:700;letter-spacing:.1em;color:#e6f6ff;text-shadow:0 0 14px rgba(47,212,255,.9);font-variant-numeric:tabular-nums}
+.bgHud .chk{left:max(16px,3vw);top:auto;bottom:0;width:170px;font-size:8px;line-height:1;background:rgba(2,10,24,.55);padding:8px 10px;border:1px solid var(--ln)}
+.bgHud .chk div{height:12px;align-items:center}
+#intro.port .bgHud .chk{display:none}
 .circ{left:0;top:0;width:100%;height:100%;pointer-events:none}
 .circ path{fill:none;stroke:var(--ln);stroke-width:1.2;opacity:.75}
 .circ circle{fill:var(--c);opacity:.9}
@@ -305,15 +330,26 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("introing")</script>
 <div id="intro">
   <canvas id="inFx" aria-hidden="true"></canvas>
+  <div class="bgi" id="inBgi"><img id="inBgImg" src="intro-bg.jpg" width="720" height="405" alt="" decoding="async">
+    <div class="bgvig"></div>
+    <div class="bgfx" id="inFp"><i class="ring"></i><i class="ring r2"></i><b class="sl"></b></div>
+    <div class="bgfx" id="inTip"><i class="ring"></i><i class="ring r2"></i></div>
+    <div class="bgHud">
+      <div class="chk" id="inChk"><div data-t="12">CORE KERNEL<b>OK</b></div><div data-t="30">NEURAL NET<b>OK</b></div><div data-t="50">SECURE LINK<b>OK</b></div><div data-t="70">BIO SENSOR<b>OK</b></div><div data-t="90">ENCRYPTION<b>OK</b></div></div>
+      <div class="bgst" id="inStat">INITIALIZING</div>
+      <div class="bgBar" id="inBar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bgPct" id="inPct">000</div>
+    </div>
+  </div>
   <div class="hx" id="inHx">
     <svg class="circ" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60H90L120 90H170"/><path d="M1000 120H930L900 150H850"/><path d="M0 250H40L60 270"/><path d="M1000 440H960L930 410"/><path d="M0 470H60L90 500H150"/><path d="M1000 560H900"/><path d="M380 600V570L400 550"/><path d="M620 0V25L640 45"/><circle cx="90" cy="60" r="3"/><circle cx="930" cy="120" r="3"/><circle cx="60" cy="270" r="3"/><circle cx="930" cy="410" r="3"/><circle cx="150" cy="500" r="3"/><circle cx="400" cy="550" r="3"/><circle cx="640" cy="45" r="3"/></svg>
-    <div class="hc" style="--lx:500;--ly:100;--px:105;--py:74;--d:0.2s"><div class="hi2"><div class="lt">LOADING</div><div class="bar" id="inBar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dt" data-r="6" style="left:26px;top:76px"></div><div class="dt" data-r="6" style="right:26px;top:76px;text-align:right"></div></div></div>
-    <div class="hc big" style="--lx:500;--ly:300;--px:105;--py:247;--d:0.0s"><div class="hi2"><svg class="ringd" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="#2fd4ff" stroke-width=".6" stroke-dasharray="1.2 2.2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#1e6ab0" stroke-width=".4"/><path d="M50 0v6M50 94v6M0 50h6M94 50h6" stroke="#2fd4ff" stroke-width=".6"/></svg><div class="stt c-t">SCANNING</div><div class="pct c-t" id="inPct">000</div><div class="istat c-t" id="inStat">INITIALIZING</div><div class="tri"></div></div></div>
+    <div class="hc" style="--lx:500;--ly:100;--px:105;--py:74;--d:0.2s"><div class="hi2"><div class="lt">LOADING</div><div class="bar" id="inBar0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dt" data-r="6" style="left:26px;top:76px"></div><div class="dt" data-r="6" style="right:26px;top:76px;text-align:right"></div></div></div>
+    <div class="hc big" style="--lx:500;--ly:300;--px:105;--py:247;--d:0.0s"><div class="hi2"><svg class="ringd" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="#2fd4ff" stroke-width=".6" stroke-dasharray="1.2 2.2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#1e6ab0" stroke-width=".4"/><path d="M50 0v6M50 94v6M0 50h6M94 50h6" stroke="#2fd4ff" stroke-width=".6"/></svg><div class="stt c-t">SCANNING</div><div class="pct c-t" id="inPct0">000</div><div class="istat c-t" id="inStat0">INITIALIZING</div><div class="tri"></div></div></div>
     <div class="hc" style="--lx:154;--ly:300;--px:105;--py:420;--d:0.35s"><div class="hi2"><div class="slots" id="inSlots"><span></span><span></span><span></span><span></span></div><div class="pad" id="inPad"><div class="k" data-k="1">1</div><div class="k" data-k="2">2</div><div class="k" data-k="3">3</div><div class="k" data-k="4">4</div><div class="k" data-k="5">5</div><div class="k" data-k="6">6</div><div class="k" data-k="7">7</div><div class="k" data-k="8">8</div><div class="k" data-k="9">9</div><div class="k" data-k="C">C</div><div class="k" data-k="0">0</div><div class="k" data-k="B">&#9003;</div></div></div></div>
     <div class="hc" style="--lx:327;--ly:200;--px:255;--py:160;--d:0.5s"><div class="hi2"><div class="plate" style="top:22px">JOSUA</div><svg class="gsvg" viewBox="0 0 100 100" fill="none" stroke="#2fd4ff" stroke-width="1"><circle cx="50" cy="50" r="40"/><ellipse cx="50" cy="50" rx="40" ry="14" opacity=".55"/><path d="M12 36h76M12 64h76" opacity=".45"/><ellipse class="mer" cx="50" cy="50" rx="40" ry="40" opacity=".7"/><ellipse class="mer b" cx="50" cy="50" rx="40" ry="40" opacity=".7"/><ellipse class="mer c" cx="50" cy="50" rx="40" ry="40" opacity=".7"/><ellipse class="orb" cx="50" cy="50" rx="48" ry="12" stroke="#ff3d71"/></svg></div></div>
     <div class="hc" style="--lx:673;--ly:200;--px:255;--py:333;--d:0.65s"><div class="hi2"><div class="lbl c-t" style="top:24px">BIO-AUTH</div><div class="fp"><svg viewBox="0 0 60 60" fill="none" stroke="#2fd4ff" stroke-width="1.5" stroke-linecap="round"><path d="M10 25a20 20 0 0 1 40 0"/><path d="M15 27a15 15 0 0 1 30 0v6"/><path d="M20 29a10 10 0 0 1 20 0v8c0 4 1 8 3 11"/><path d="M25 30a5 5 0 0 1 10 0v12c0 5 2 9 4 12"/><path d="M30 30v13c0 6 2 10 5 14"/><path d="M15 34v4c0 7 2 12 5 17"/><path d="M22 36v6c0 5 1 9 3 13"/></svg></div><div class="scanln"></div></div></div>
     <div class="hc" style="--lx:673;--ly:400;--px:255;--py:506;--d:0.8s"><div class="hi2"><svg class="radar" viewBox="0 0 100 100" fill="none" stroke="#2fd4ff" stroke-width=".8"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="32" opacity=".7"/><circle cx="50" cy="50" r="18" opacity=".6"/><path d="M50 4v92M4 50h92" opacity=".4"/><circle cx="50" cy="50" r="46" stroke="#ff6a3d" stroke-width="2" stroke-dasharray="40 250" transform="rotate(-70 50 50)"/><g class="sw"><path d="M50 50L96 50A46 46 0 0 0 50 4Z" fill="rgba(47,212,255,.25)" stroke="none"/></g></svg><div class="rnum" id="inRad">56</div></div></div>
-    <div class="hc np" style="--lx:327;--ly:400;--d:0.95s"><div class="hi2"><div class="lbl" style="left:34px;top:34px">SYS · BIO</div><div class="chk" id="inChk"><div data-t="12">CORE KERNEL<b>OK</b></div><div data-t="30">NEURAL NET<b>OK</b></div><div data-t="50">SECURE LINK<b>OK</b></div><div data-t="70">BIO SENSOR<b>OK</b></div><div data-t="90">ENCRYPTION<b>OK</b></div></div><div class="dt" data-r="4" style="left:34px;top:104px"></div><div class="bar" style="top:150px;gap:2px"><i class="on" style="height:14px;width:7px"></i><i class="on" style="height:22px;width:7px"></i><i class="on" style="height:10px;width:7px"></i><i class="on" style="height:28px;width:7px"></i><i class="on" style="height:18px;width:7px"></i><i class="on" style="height:24px;width:7px"></i></div></div></div>
+    <div class="hc np" style="--lx:327;--ly:400;--d:0.95s"><div class="hi2"><div class="lbl" style="left:34px;top:34px">SYS · BIO</div><div class="chk" id="inChk0"><div data-t="12">CORE KERNEL<b>OK</b></div><div data-t="30">NEURAL NET<b>OK</b></div><div data-t="50">SECURE LINK<b>OK</b></div><div data-t="70">BIO SENSOR<b>OK</b></div><div data-t="90">ENCRYPTION<b>OK</b></div></div><div class="dt" data-r="4" style="left:34px;top:104px"></div><div class="bar" style="top:150px;gap:2px"><i class="on" style="height:14px;width:7px"></i><i class="on" style="height:22px;width:7px"></i><i class="on" style="height:10px;width:7px"></i><i class="on" style="height:28px;width:7px"></i><i class="on" style="height:18px;width:7px"></i><i class="on" style="height:24px;width:7px"></i></div></div></div>
     <div class="hc np" style="--lx:500;--ly:500;--d:1.05s"><div class="hi2"><svg style="left:30px;top:30px;width:163px;height:133px" viewBox="0 0 160 130" fill="none" stroke="#2fd4ff" stroke-width="1" opacity=".85"><path d="M10 20h40l12 12h50l12-12h26M10 60h30l10 10h60l10-10h30M10 100h50l10-10h30l10 10h40"/><rect x="62" y="44" width="36" height="36" rx="3"/><path d="M70 52h20M70 60h20M70 68h12"/><circle cx="10" cy="20" r="3"/><circle cx="150" cy="20" r="3"/><circle cx="10" cy="100" r="3"/><circle cx="150" cy="60" r="3"/></svg></div></div>
     <div class="hc np" style="--lx:846;--ly:300;--d:1.15s"><div class="hi2"><div class="plate" style="top:44px">KASEA</div><div class="plate" style="top:76px">SIREGAR</div><div class="plate" style="top:108px;color:#2fd4ff">BIOMED</div><div class="plate" id="inClr" style="top:144px;color:#6f8fb4;white-space:nowrap;font-size:8px;letter-spacing:.18em">CLEARANCE · --</div></div></div>
     <div class="hc sm np" style="--lx:70;--ly:90;--d:1.25s"><div class="hi2"><svg style="left:84px;top:55px;width:56px;height:56px" viewBox="0 0 24 24" fill="none" stroke="#ff3d71" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg></div></div>
@@ -362,7 +398,9 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   var hx=document.getElementById("inHx"),pct=document.getElementById("inPct"),stat=document.getElementById("inStat"),hand=document.getElementById("inHand"),rip=document.getElementById("inRip"),
       rad=document.getElementById("inRad"),slots=el.querySelectorAll("#inSlots span"),bars=el.querySelectorAll("#inBar i"),dts=el.querySelectorAll(".dt");
   (function(){var c=document.getElementById("inCpu"),m=document.getElementById("inMem"),i=setInterval(function(){if(!c||!document.body.contains(c)){clearInterval(i);return}c.textContent="CPU "+(20+Math.floor(Math.random()*60))+"%";m.textContent="MEM "+(40+Math.floor(Math.random()*30))+"%"},450)})();
-  function fit(){var w=innerWidth,h=innerHeight,port=w/h<.9;el.classList.toggle("port",port);var W=port?360:1000,H=port?600:600;hx.style.setProperty("--s",Math.min(w/W,h/H,1.5))}
+  function fit(){var w=innerWidth,h=innerHeight,port=w/h<.9;el.classList.toggle("port",port);
+    var is=Math.max(w/720,h/405),ox=(w-720*is)*(port?.63:.5),oy=(h-405*is)/2,bg=document.getElementById("inBgi"),f1=document.getElementById("inFp"),f2=document.getElementById("inTip");
+    if(bg){bg.style.setProperty("--is",is.toFixed(3));f1.style.left=(ox+480*is)+"px";f1.style.top=(oy+45*is)+"px";f2.style.left=(ox+360*is)+"px";f2.style.top=(oy+190*is)+"px"}var W=port?360:1000,H=port?600:600;hx.style.setProperty("--s",Math.min(w/W,h/H,1.5))}
   fit();addEventListener("resize",function(){fit();fsz()});
   var t0=performance.now(),MIN=2800,p=0,loaded=false,ready=false,opening=false,AC=null,code="",lastTick=-1,timers=[];
   function later(f,ms){timers.push(setTimeout(f,ms))}
@@ -483,23 +521,12 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   }
   var KEYS=["1","8","0","8"];
   function runHand(){
-    var pad=el.querySelector("#inPad"),first=pos(pad.querySelector('.k[data-k="1"]'));
-    hand.style.transition="none";mv(first,560);hand.classList.add("on");void hand.offsetWidth;hand.style.transition="";
-    stat.textContent="ENTER ACCESS CODE";
-    KEYS.forEach(function(k,i){
-      var kk=pad.querySelector('.k[data-k="'+k+'"]');
-      later(function(){mv(pos(kk),-8)},500+i*560);
-      later(function(){mv(pos(kk),4);tap(k)},500+i*560+330);
-    });
-    var tEnd=500+3*560+330+420,fpEl=el.querySelector(".fp");
-    function fpPos(){var q=pos(fpEl);q.y+=30;return q}
-    later(function(){mv(fpPos(),-14);stat.textContent="BIO-AUTH · PLACE FINGER"},tEnd);
-    later(function(){mv(fpPos(),2);el.classList.add("scan");rip.classList.remove("go");void rip.offsetWidth;rip.classList.add("go");stat.textContent="SCANNING FINGERPRINT";scanSnd()},tEnd+700);
-    later(function(){stat.textContent="IDENTITY MATCHED";tone("sine",880,0,.12,.1);tone("sine",1320,.1,.2,.1)},tEnd+700+1700);
-    var clr=document.getElementById("inClr");
-    for(var q=1;q<=10;q++)(function(q){later(function(){stat.textContent="SCANNING PRINT "+q*10+"%";tone("sine",600+q*90,0,.05,.05)},tEnd+700+q*150)})(q);
-    later(function(){clr.textContent="CLEARANCE · 05";clr.style.color="#3dffa8"},tEnd+700+1700);
-    later(grant,tEnd+700+2150);
+    var fpEl=document.getElementById("inFp"),tipEl=document.getElementById("inTip"),clr=document.getElementById("inClr");
+    stat.textContent="BIO-AUTH · PLACE FINGER";tipEl.classList.add("on");blip(1200);
+    later(function(){fpEl.classList.add("on");el.classList.add("scan");stat.textContent="SCANNING FINGERPRINT";scanSnd()},1000);
+    for(var q=1;q<=10;q++)(function(q){later(function(){stat.textContent="SCANNING PRINT "+q*10+"%";tone("sine",600+q*90,0,.05,.05)},1000+q*150)})(q);
+    later(function(){stat.textContent="IDENTITY MATCHED";tone("sine",880,0,.12,.1);tone("sine",1320,.1,.2,.1)},2800);
+    later(grant,3250);
   }
   function grant(){
     el.classList.remove("scan");el.classList.add("grant");stat.textContent="ACCESS GRANTED";goodSnd();hand.classList.remove("on");
