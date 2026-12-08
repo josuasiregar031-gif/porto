@@ -36,7 +36,7 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.0
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding-block:20px;flex-wrap:wrap;position:relative;z-index:2}
 nav .brand{font-family:var(--f-display);font-weight:800;font-size:20px;text-decoration:none}
 nav .brand i{font-style:normal;color:var(--accent)}
-.navR{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.navR{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
 nav a.l{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:99px;transition:background .25s,color .25s}
 nav a.l:hover,nav a.l.on{color:var(--accent);background:var(--glow)}
@@ -183,6 +183,7 @@ footer{padding-block:32px 40px;border-top:1px solid var(--line);display:flex;jus
   .photoWrap{max-width:380px;margin-inline:auto}
   .court::before{display:none}
   nav{justify-content:center}
+  .navR{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -482,7 +483,6 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 <div id="bar"></div>
 <div class="wrap">
   <nav>
-    <a class="brand" href="#atas">Josua<i>.</i></a>
     <div class="navR">
       <ul>
         <li><a class="l" href="#tentang" data-i="nav_abo">Tentang</a></li>
