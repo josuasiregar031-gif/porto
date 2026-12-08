@@ -235,6 +235,11 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 #intro.ready .bar i.on{background:var(--ok);box-shadow:0 0 7px var(--ok)}
 .dt{font-size:6px;line-height:1.5;color:#3f86c4;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
 .dt div{height:9px}
+.chk{position:absolute;left:34px;top:54px;width:132px;font-size:6.5px;letter-spacing:.12em;color:#3f86c4}
+.chk div{display:flex;justify-content:space-between;height:9px;opacity:.35;transition:opacity .3s,color .3s;white-space:nowrap}
+.chk div.on{opacity:1;color:#8fd0ff}
+.chk b{font-weight:400;color:#3dffa8;visibility:hidden}
+.chk div.on b{visibility:visible}
 .stt{top:44px;font-size:17px;letter-spacing:.3em;font-weight:700;color:#d9f4ff;text-shadow:0 0 12px rgba(47,212,255,.8)}
 .pct{top:70px;font-family:var(--f-display);font-weight:800;font-size:58px;line-height:1;letter-spacing:-.02em;color:#e8f9ff;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(47,212,255,.7)}
 .istat{top:140px;font-size:8.5px;letter-spacing:.24em;color:var(--c);text-transform:uppercase}
@@ -308,13 +313,13 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
     <div class="hc" style="--lx:327;--ly:200;--px:255;--py:160;--d:0.5s"><div class="hi2"><div class="plate" style="top:22px">JOSUA</div><svg class="gsvg" viewBox="0 0 100 100" fill="none" stroke="#2fd4ff" stroke-width="1"><circle cx="50" cy="50" r="40"/><ellipse cx="50" cy="50" rx="40" ry="14" opacity=".55"/><path d="M12 36h76M12 64h76" opacity=".45"/><ellipse class="mer" cx="50" cy="50" rx="40" ry="40" opacity=".7"/><ellipse class="mer b" cx="50" cy="50" rx="40" ry="40" opacity=".7"/><ellipse class="mer c" cx="50" cy="50" rx="40" ry="40" opacity=".7"/><ellipse class="orb" cx="50" cy="50" rx="48" ry="12" stroke="#ff3d71"/></svg></div></div>
     <div class="hc" style="--lx:673;--ly:200;--px:255;--py:333;--d:0.65s"><div class="hi2"><div class="lbl c-t" style="top:24px">BIO-AUTH</div><div class="fp"><svg viewBox="0 0 60 60" fill="none" stroke="#2fd4ff" stroke-width="1.5" stroke-linecap="round"><path d="M10 25a20 20 0 0 1 40 0"/><path d="M15 27a15 15 0 0 1 30 0v6"/><path d="M20 29a10 10 0 0 1 20 0v8c0 4 1 8 3 11"/><path d="M25 30a5 5 0 0 1 10 0v12c0 5 2 9 4 12"/><path d="M30 30v13c0 6 2 10 5 14"/><path d="M15 34v4c0 7 2 12 5 17"/><path d="M22 36v6c0 5 1 9 3 13"/></svg></div><div class="scanln"></div></div></div>
     <div class="hc" style="--lx:673;--ly:400;--px:255;--py:506;--d:0.8s"><div class="hi2"><svg class="radar" viewBox="0 0 100 100" fill="none" stroke="#2fd4ff" stroke-width=".8"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="32" opacity=".7"/><circle cx="50" cy="50" r="18" opacity=".6"/><path d="M50 4v92M4 50h92" opacity=".4"/><circle cx="50" cy="50" r="46" stroke="#ff6a3d" stroke-width="2" stroke-dasharray="40 250" transform="rotate(-70 50 50)"/><g class="sw"><path d="M50 50L96 50A46 46 0 0 0 50 4Z" fill="rgba(47,212,255,.25)" stroke="none"/></g></svg><div class="rnum" id="inRad">56</div></div></div>
-    <div class="hc np" style="--lx:327;--ly:400;--d:0.95s"><div class="hi2"><div class="lbl" style="left:34px;top:34px">SYS · BIO</div><div class="dt" data-r="9" style="left:34px;top:54px"></div><div class="bar" style="top:150px;gap:2px"><i class="on" style="height:14px;width:7px"></i><i class="on" style="height:22px;width:7px"></i><i class="on" style="height:10px;width:7px"></i><i class="on" style="height:28px;width:7px"></i><i class="on" style="height:18px;width:7px"></i><i class="on" style="height:24px;width:7px"></i></div></div></div>
+    <div class="hc np" style="--lx:327;--ly:400;--d:0.95s"><div class="hi2"><div class="lbl" style="left:34px;top:34px">SYS · BIO</div><div class="chk" id="inChk"><div data-t="12">CORE KERNEL<b>OK</b></div><div data-t="30">NEURAL NET<b>OK</b></div><div data-t="50">SECURE LINK<b>OK</b></div><div data-t="70">BIO SENSOR<b>OK</b></div><div data-t="90">ENCRYPTION<b>OK</b></div></div><div class="dt" data-r="4" style="left:34px;top:104px"></div><div class="bar" style="top:150px;gap:2px"><i class="on" style="height:14px;width:7px"></i><i class="on" style="height:22px;width:7px"></i><i class="on" style="height:10px;width:7px"></i><i class="on" style="height:28px;width:7px"></i><i class="on" style="height:18px;width:7px"></i><i class="on" style="height:24px;width:7px"></i></div></div></div>
     <div class="hc np" style="--lx:500;--ly:500;--d:1.05s"><div class="hi2"><svg style="left:30px;top:30px;width:163px;height:133px" viewBox="0 0 160 130" fill="none" stroke="#2fd4ff" stroke-width="1" opacity=".85"><path d="M10 20h40l12 12h50l12-12h26M10 60h30l10 10h60l10-10h30M10 100h50l10-10h30l10 10h40"/><rect x="62" y="44" width="36" height="36" rx="3"/><path d="M70 52h20M70 60h20M70 68h12"/><circle cx="10" cy="20" r="3"/><circle cx="150" cy="20" r="3"/><circle cx="10" cy="100" r="3"/><circle cx="150" cy="60" r="3"/></svg></div></div>
-    <div class="hc np" style="--lx:846;--ly:300;--d:1.15s"><div class="hi2"><div class="plate" style="top:44px">KASEA</div><div class="plate" style="top:76px">SIREGAR</div><div class="plate" style="top:108px;color:#2fd4ff">BIOMED</div></div></div>
+    <div class="hc np" style="--lx:846;--ly:300;--d:1.15s"><div class="hi2"><div class="plate" style="top:44px">KASEA</div><div class="plate" style="top:76px">SIREGAR</div><div class="plate" style="top:108px;color:#2fd4ff">BIOMED</div><div class="plate" id="inClr" style="top:144px;color:#6f8fb4;white-space:nowrap;font-size:8px;letter-spacing:.18em">CLEARANCE · --</div></div></div>
     <div class="hc sm np" style="--lx:70;--ly:90;--d:1.25s"><div class="hi2"><svg style="left:84px;top:55px;width:56px;height:56px" viewBox="0 0 24 24" fill="none" stroke="#ff3d71" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg></div></div>
     <div class="hc sm np" style="--lx:930;--ly:70;--d:1.3s"><div class="hi2"><div class="pulse"></div></div></div>
-    <div class="hc sm np" style="--lx:70;--ly:540;--d:1.35s"><div class="hi2"><div class="lbl c-t" style="top:84px;color:#2fd4ff">SYS</div></div></div>
-    <div class="hc sm np" style="--lx:930;--ly:540;--d:1.4s"><div class="hi2"><div class="lbl c-t" style="top:84px;color:#2fd4ff">OK</div></div></div>
+    <div class="hc sm np" style="--lx:70;--ly:540;--d:1.35s"><div class="hi2"><div class="lbl c-t" id="inCpu" style="top:80px;color:#2fd4ff;font-size:8px;letter-spacing:.1em">CPU 00%</div></div></div>
+    <div class="hc sm np" style="--lx:930;--ly:540;--d:1.4s"><div class="hi2"><div class="lbl c-t" id="inMem" style="top:80px;color:#2fd4ff;font-size:8px;letter-spacing:.1em">MEM 00%</div></div></div>
 <div class="hand" id="inHand"><div class="rip" id="inRip"></div><svg viewBox="0 0 1 1" stroke-linejoin="round" stroke-linecap="round"><defs>
 <linearGradient id="hSk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="440"><stop offset="0" stop-color="#3fa9cb" stop-opacity=".95"/><stop offset=".3" stop-color="#1b6c95" stop-opacity=".95"/><stop offset=".65" stop-color="#0f3c6b" stop-opacity=".85"/><stop offset="1" stop-color="#0a2a55" stop-opacity="0"/></linearGradient>
 <linearGradient id="hCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a355c"/><stop offset=".2" stop-color="#58bedc"/><stop offset=".48" stop-color="#2b88b0"/><stop offset=".8" stop-color="#12527e"/><stop offset="1" stop-color="#082a4d"/></linearGradient>
@@ -356,6 +361,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   if(!root.classList.contains("introing")){el.parentNode.removeChild(el);return}
   var hx=document.getElementById("inHx"),pct=document.getElementById("inPct"),stat=document.getElementById("inStat"),hand=document.getElementById("inHand"),rip=document.getElementById("inRip"),
       rad=document.getElementById("inRad"),slots=el.querySelectorAll("#inSlots span"),bars=el.querySelectorAll("#inBar i"),dts=el.querySelectorAll(".dt");
+  (function(){var c=document.getElementById("inCpu"),m=document.getElementById("inMem"),i=setInterval(function(){if(!c||!document.body.contains(c)){clearInterval(i);return}c.textContent="CPU "+(20+Math.floor(Math.random()*60))+"%";m.textContent="MEM "+(40+Math.floor(Math.random()*30))+"%"},450)})();
   function fit(){var w=innerWidth,h=innerHeight,port=w/h<.9;el.classList.toggle("port",port);var W=port?360:1000,H=port?600:600;hx.style.setProperty("--s",Math.min(w/W,h/H,1.5))}
   fit();addEventListener("resize",function(){fit();fsz()});
   var t0=performance.now(),MIN=2800,p=0,loaded=false,ready=false,opening=false,AC=null,code="",lastTick=-1,timers=[];
@@ -398,7 +404,11 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
     amb=null;
   }
   function unlock(){var a=ac();if(!a)return;if(a.state!=="running"){a.resume().then(sync,function(){})}else sync()}
-  function set(v){p=v;pct.textContent=("00"+Math.round(v)).slice(-3);
+  var MSG=[[0,"INITIALIZING"],[15,"LOADING CORE"],[35,"MOUNTING MODULES"],[55,"ESTABLISHING LINK"],[75,"CALIBRATING SENSORS"],[92,"VERIFYING INTEGRITY"]],chkI=el.querySelectorAll("#inChk div"),lastMsg=-1;
+  function blip(f){tone("sine",f||1500,0,.05,.05)}
+  function sysUi(v){var m=0;for(var i=0;i<MSG.length;i++)if(v>=MSG[i][0])m=i;if(m!==lastMsg&&!ready){lastMsg=m;stat.textContent=MSG[m][1];if(m)blip(900+m*160)}
+    chkI.forEach(function(r){if(!r.classList.contains("on")&&v>=+r.getAttribute("data-t")){r.classList.add("on");blip(1800)}})}
+  function set(v){p=v;sysUi(v);pct.textContent=("00"+Math.round(v)).slice(-3);
     var n=Math.round(v/100*bars.length);for(var i=0;i<bars.length;i++)bars[i].classList.toggle("on",i<n);
     if(amb&&AC){var t=AC.currentTime,r=v/100;amb.am.frequency.setTargetAtTime(2+r*r*18,t,.12);amb.ag.gain.setTargetAtTime(.08+r*.08,t,.12);amb.bp.frequency.setTargetAtTime(380+r*2200,t,.12);amb.o.frequency.setTargetAtTime(120+r*r*560,t,.12);amb.pl.frequency.setTargetAtTime(.8+r*r*3.2,t,.12)}
   }
@@ -486,6 +496,9 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
     later(function(){mv(fpPos(),-14);stat.textContent="BIO-AUTH · PLACE FINGER"},tEnd);
     later(function(){mv(fpPos(),2);el.classList.add("scan");rip.classList.remove("go");void rip.offsetWidth;rip.classList.add("go");stat.textContent="SCANNING FINGERPRINT";scanSnd()},tEnd+700);
     later(function(){stat.textContent="IDENTITY MATCHED";tone("sine",880,0,.12,.1);tone("sine",1320,.1,.2,.1)},tEnd+700+1700);
+    var clr=document.getElementById("inClr");
+    for(var q=1;q<=10;q++)(function(q){later(function(){stat.textContent="SCANNING PRINT "+q*10+"%";tone("sine",600+q*90,0,.05,.05)},tEnd+700+q*150)})(q);
+    later(function(){clr.textContent="CLEARANCE · 05";clr.style.color="#3dffa8"},tEnd+700+1700);
     later(grant,tEnd+700+2150);
   }
   function grant(){
