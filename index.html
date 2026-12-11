@@ -744,5 +744,152 @@ $("copy").addEventListener("click",function(){
 })();
 </script>
 
+<!-- ===== asisten AI ===== -->
+<style>
+#aiFab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--surface);color:var(--fg);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 0 0 0 var(--glow),0 8px 28px rgba(0,0,0,.45);transition:transform .2s}
+#aiFab:hover{transform:translateY(-2px)}
+#aiFab i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:aiP 2s infinite}
+@keyframes aiP{50%{opacity:.35}}
+html.introing #aiFab{display:none}
+#aiBox{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:61;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 110px));display:none;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px var(--glow)}
+#aiBox.on{display:flex}
+.aiH{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.aiH b{flex:1;font-size:14px}.aiH small{display:block;color:var(--muted);font-weight:400;font-size:11px;margin-top:2px}
+.aiH button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:17px;padding:4px 6px}
+.aiH button:hover{color:var(--accent)}
+#aiMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.aiM{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.aiM.b{align-self:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+.aiM.u{align-self:flex-end;background:var(--accent);color:var(--accent-fg);font-weight:500}
+.aiM a{color:var(--accent)}
+.aiQ{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.aiQ button{font:12px inherit;font-family:inherit;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.aiQ button:hover{border-color:var(--accent);color:var(--accent)}
+.aiF{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface)}
+.aiF input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:14px inherit;font-family:inherit}
+.aiF input:focus{outline:none;border-color:var(--accent)}
+.aiF button{padding:0 14px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-fg);font-weight:700;cursor:pointer}
+#aiKey{display:none;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted);line-height:1.5}
+#aiKey.on{display:block}
+#aiKey input{width:100%;box-sizing:border-box;margin:8px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:12px monospace}
+#aiKey button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;margin-right:6px;font-size:12px}
+#aiKey button.p{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+@media(max-width:520px){#aiFab span{display:none}#aiFab{padding:14px}#aiBox{right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+</style>
+<button id="aiFab" type="button" aria-label="Asisten AI"><i></i><span id="aiFabT">Tanya AI</span></button>
+<div id="aiBox" role="dialog" aria-label="Asisten AI">
+  <div class="aiH"><b><span id="aiTitle">Asisten Josua</span><small id="aiMode"></small></b><button id="aiGear" type="button" title="Kunci API" aria-label="Kunci API">⚙</button><button id="aiX" type="button" aria-label="Tutup">✕</button></div>
+  <div id="aiKey">
+    <div id="aiKeyT"></div>
+    <input id="aiKeyI" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <button class="p" id="aiKeyS" type="button"></button><button id="aiKeyD" type="button"></button>
+  </div>
+  <div id="aiMsgs" aria-live="polite"></div>
+  <div class="aiQ" id="aiQ"></div>
+  <form class="aiF" id="aiForm"><input id="aiIn" type="text" autocomplete="off" maxlength="300"><button type="submit">➤</button></form>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KB=[
+{k:"proyek project portofolio karya buat bikin apa saja what built list",
+ id:"Josua punya 9 proyek: ALINE (triase bencana & rujukan RS), Cyber Marionette AR (robot 3D dikendalikan tangan), Analisis BodyWeight, Jarvis (asisten suara PC), Ghost Mode (efek menghilang), Tata Surya 3D, Portal Thermal, Partikel Gestur Tangan, dan Gesture Blur Camera. Tanya nama proyeknya untuk detail.",
+ en:"Josua has 9 projects: ALINE (disaster triage & hospital referral), Cyber Marionette AR (hand-controlled 3D robot), BodyWeight Analysis, Jarvis (PC voice assistant), Ghost Mode (disappearing effect), 3D Solar System, Portal Thermal, Hand Gesture Particles, and Gesture Blur Camera. Ask about any of them for details."},
+{k:"aline triase bencana rumah sakit rujukan ambulans korban massal triage hospital ambulance",
+ id:"ALINE (Ambulance And Local Information Network for Emergency): petugas lapangan melaporkan pasien saat kejadian korban massal, sistem memilih rumah sakit tujuan dari sisa bed dan tingkat triase, lalu lokasi petugas terkirim agar ambulans bisa menjemput. Tiap rumah sakit punya dashboard dengan login dan kapasitas bed. Teknologi: Firebase, triase warna, geolokasi, multi-peran.",
+ en:"ALINE (Ambulance And Local Information Network for Emergency): field officers report patients in mass casualty incidents, the system picks the destination hospital by remaining beds and triage level, and the officer's location is sent so ambulances can find them. Each hospital has a dashboard with login and bed capacity. Tech: Firebase, color triage, geolocation, multi-role."},
+{k:"cyber marionette robot kai r21 ar tangan suara hand voice 3d",
+ id:"Cyber Marionette AR: robot 3D bernama Kai R21 yang digerakkan lewat tangan memakai kamera. Ia menjawab pertanyaan dengan suara, menuruti perintah seperti melompat, dan merespons gestur halo, berdoa, dan OK. Teknologi: Three.js, MediaPipe Hands, suara.",
+ en:"Cyber Marionette AR: a 3D robot named Kai R21 controlled by hand through the camera. It answers by voice, follows commands like jumping, and reacts to hello, prayer and OK gestures. Tech: Three.js, MediaPipe Hands, voice."},
+{k:"bodyweight berat badan imt bmi statistik dataset analisis data pandas",
+ id:"Analisis BodyWeight: alat analisis dataset BodyWeightMetrics. Menampilkan semua data, mencari berdasarkan ID, menghitung IMT dan statistik, mengelompokkan kategori berat badan, lalu membuat laporan yang bisa disalin. Bisa memuat file .txt lain.",
+ en:"BodyWeight Analysis: a tool for the BodyWeightMetrics dataset. It shows all data, searches by ID, computes BMI and statistics, groups weight categories and builds a copyable report. It can load another .txt file."},
+{k:"jarvis asisten suara pc whatsapp python voice assistant",
+ id:"Jarvis: asisten suara untuk PC yang membuka aplikasi, membuka dan membalas chat WhatsApp, serta mengelola jadwal dan agenda lewat antarmuka bergaya galaksi. Teknologi: Python, HTML, kontrol PC.",
+ en:"Jarvis: a PC voice assistant that opens apps, opens and replies to WhatsApp chats and manages schedules through a galaxy-style interface. Tech: Python, HTML, PC control."},
+{k:"ghost mode menghilang invisible invisibility green screen segmentasi cubit pinch",
+ id:"Ghost Mode: efek menghilang tanpa green screen. Tubuh disegmentasi real-time lalu diganti latar yang direkam, dan efek dipicu gestur cubit jari. Ada versi web dan Python (MediaPipe).",
+ en:"Ghost Mode: a disappearing effect without a green screen. The body is segmented in real time and replaced by a recorded background, triggered by a finger pinch. Web and Python versions (MediaPipe)."},
+{k:"tata surya planet solar system matahari 3d three.js webgl",
+ id:"Tata Surya 3D: simulasi tata surya di browser. Matahari dan enam planet mengorbit dengan tekstur yang dibuat lewat kode, lengkap dengan cincin Saturnus dan latar bintang. Bisa diputar dan di-zoom dengan mouse.",
+ en:"3D Solar System: a browser simulation where the Sun and six planets orbit with code-generated textures, Saturn's rings and a starfield. Rotate and zoom with the mouse."},
+{k:"portal thermal balon ketapel dua tangan balloon slingshot",
+ id:"Portal Thermal: efek portal interaktif layar penuh yang dikendalikan dua tangan lewat kamera. Rentangkan dan lepaskan jari seperti ketapel untuk menembakkan balon, jentikkan jari untuk mengganti warna latar.",
+ en:"Portal Thermal: a fullscreen interactive portal effect controlled by two hands. Stretch and release your fingers like a slingshot to fire balloons, snap to change the background color."},
+{k:"partikel gestur particles hati heart cloud awan planet tulisan",
+ id:"Partikel Gestur Tangan: 8.000 partikel 3D yang berubah bentuk mengikuti gestur tangan: awan, hati, planet bercincin, dan tulisan. Buka tangan, kepal, satu jari, atau dua jari untuk berganti bentuk.",
+ en:"Hand Gesture Particles: 8,000 3D particles morph with your hand gestures into a cloud, heart, ringed planet or text. Open hand, fist, one or two fingers switch shapes."},
+{k:"gesture blur kamera buram peace dua jari camera",
+ id:"Gesture Blur Camera: kamera web yang memburamkan gambar saat kamu menunjukkan tanda peace (dua jari). Turunkan tangan dan gambar kembali jelas, tanpa tombol.",
+ en:"Gesture Blur Camera: a webcam view that blurs the picture when you show a peace sign. Lower your hand and it is sharp again, no buttons."},
+{k:"skill keahlian teknologi bahasa pemrograman tech stack python javascript html css pytorch firebase mediapipe three.js",
+ id:"Skill Josua: web (HTML, CSS, JavaScript, Firebase Realtime Database, Google Apps Script & Sheets), AI & computer vision (MediaPipe, Three.js, klasifikasi citra histopatologi, PyTorch), dan sistem (Python untuk asisten suara, geolokasi & rute, dashboard multi-peran).",
+ en:"Josua's skills: web (HTML, CSS, JavaScript, Firebase Realtime Database, Google Apps Script & Sheets), AI & computer vision (MediaPipe, Three.js, histopathology image classification, PyTorch), and systems (Python voice assistants, geolocation & routing, multi-role dashboards)."},
+{k:"riset penelitian paper kanker payudara histopatologi vision transformer research breast cancer",
+ id:"Riset: paper review \"Artificial Intelligence for Breast Cancer Classification in Histopathology Images\", tinjauan fitur multi-skala, Vision Transformer, dan domain generalization untuk citra histopatologi. Josua juga menulis kode PyTorch-nya (ViT multi-skala).",
+ en:"Research: the review paper \"Artificial Intelligence for Breast Cancer Classification in Histopathology Images\" covering multi-scale features, Vision Transformers and domain generalization. Josua also wrote the PyTorch code (multi-scale ViT)."},
+{k:"organisasi hima himpunan pr public relations teknik biomedis organization",
+ id:"Josua adalah staf Public Relations di Himpunan Teknik Biomedis (HIMA), mengurus komunikasi dan publikasi himpunan untuk mahasiswa Teknik Biomedis.",
+ en:"Josua is a Public Relations staff member at the Biomedical Engineering Student Association (HIMA), handling its communication and publications."},
+{k:"tentang siapa josua kuliah kampus kampus universitas jurusan program studi about who telkom purwokerto biomedical",
+ id:"Josua Kasea Siregar adalah mahasiswa Biomedical Engineering di Telkom University Purwokerto. Ia suka mengubah ide menjadi sesuatu yang bisa dicoba orang, dengan minat di computer vision, antarmuka gestur dan suara, serta sistem informasi untuk keputusan cepat di lapangan.",
+ en:"Josua Kasea Siregar is a Biomedical Engineering student at Telkom University Purwokerto. He likes turning ideas into things people can try, with interests in computer vision, gesture and voice interfaces, and information systems for fast field decisions."},
+{k:"kontak hubungi email wa whatsapp instagram github contact hire kolaborasi collaboration",
+ id:"Kontak: email josuasiregar031@gmail.com, WhatsApp 087840728503, Instagram @josuakae.17, dan GitHub josuasiregar031-gif. Terbuka untuk kolaborasi proyek, lomba, dan riset. Semua tombolnya ada di bagian Kontak.",
+ en:"Contact: email josuasiregar031@gmail.com, WhatsApp 087840728503, Instagram @josuakae.17 and GitHub josuasiregar031-gif. Open to project, competition and research collaboration. All buttons are in the Contact section."},
+{k:"basket olahraga hobi sport basketball hobby",
+ id:"Josua bermain basket. Di bagian Olahraga ada mini game basket yang bisa dimainkan langsung di web.",
+ en:"Josua plays basketball. The Sport section has a basketball mini game you can play right on the page."},
+{k:"musik lagu music spotify",
+ id:"Bagian Musik di web berisi lagu-lagu yang Josua dengarkan lewat pemutar Spotify.",
+ en:"The Music section has songs Josua listens to via a Spotify player."}
+];
+var DEF={id:"Maaf, saya belum punya jawaban untuk itu. Coba tanya tentang proyek, skill, riset, organisasi, basket, atau kontak Josua.",en:"Sorry, I don't have an answer for that yet. Try asking about Josua's projects, skills, research, organization, basketball or contact."};
+var HI={id:"Halo! Saya asisten portofolio Josua. Tanya apa saja tentang proyek, skill, riset, atau cara menghubunginya.",en:"Hi! I'm Josua's portfolio assistant. Ask me anything about his projects, skills, research or how to reach him."};
+var UI={id:{fab:"Tanya AI",title:"Asisten Josua",ph:"Tanya soal portofolio...",off:"Mode bawaan",on:"Mode AI (Claude)",keyT:"Opsional: masukkan kunci API Anthropic sendiri agar jawabannya bebas seperti Claude. Kunci hanya disimpan di browser ini dan dikirim langsung ke Anthropic (ditagih ke akun Anda). Tanpa kunci, asisten tetap menjawab dari data portofolio.",save:"Simpan",del:"Hapus",saved:"Kunci disimpan. Mode AI aktif.",deld:"Kunci dihapus. Kembali ke mode bawaan.",fail:"Mode AI gagal (kunci salah atau jaringan). Saya jawab dari data portofolio:",think:"Mengetik...",q:["Proyek apa saja?","Ceritakan ALINE","Skill Josua","Cara menghubungi"]},
+ en:{fab:"Ask AI",title:"Josua's Assistant",ph:"Ask about the portfolio...",off:"Built-in mode",on:"AI mode (Claude)",keyT:"Optional: enter your own Anthropic API key for free-form Claude answers. The key stays in this browser and goes straight to Anthropic (billed to your account). Without a key the assistant still answers from the portfolio data.",save:"Save",del:"Remove",saved:"Key saved. AI mode is on.",deld:"Key removed. Back to built-in mode.",fail:"AI mode failed (bad key or network). Answering from portfolio data:",think:"Typing...",q:["What projects are there?","Tell me about ALINE","Josua's skills","How to contact"]}};
+var hist=[];
+function L(){return document.documentElement.lang==="en"?"en":"id"}
+function key(){try{return localStorage.getItem("josua_ai_key")||""}catch(e){return""}}
+function add(t,c){var d=document.createElement("div");d.className="aiM "+c;d.textContent=t;$("aiMsgs").appendChild(d);$("aiMsgs").scrollTop=1e9;return d}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9À-ɏ.+# ]/g," ")}
+function local(q){
+  var qs=norm(q).split(/\s+/).filter(function(w){return w.length>2&&!/^(apa|bisa|yang|dan|the|and|ceritakan|tentang|about|what|tell|josua|saya|kamu)$/.test(w)});
+  var best=null,bs=0;
+  KB.forEach(function(e){var kw=" "+e.k+" ",s=0;qs.forEach(function(w){if(kw.indexOf(" "+w+" ")>-1)s+=3;else if(kw.indexOf(w)>-1)s+=1});if(s>bs){bs=s;best=e}});
+  if(/^(hai|halo|hi|hello|hey|pagi|siang|malam)\b/.test(norm(q).trim())&&bs<3)return HI[L()];
+  return best&&bs>=1?best[L()]:DEF[L()];
+}
+function system(){
+  var l=L()==="en"?"English":"Indonesian";
+  return "You are the assistant on Josua Kasea Siregar's portfolio website. Answer ONLY from the facts below, briefly (max 4 sentences), friendly, in "+l+" unless the user writes in another language. If something is not in the facts, say you don't know and suggest contacting Josua. Never invent details.\n\nFACTS:\n"+KB.map(function(e){return "- "+e.en}).join("\n")+"\n- Josua is on the HIMA Teknik Biomedis PR team. Website sections: About, Projects, Research, Organization, Sport, Music, Contact."}
+async function ai(q){
+  var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:350,system:system(),messages:hist.slice(-6).concat([{role:"user",content:q}])})});
+  var d=await r.json();if(!r.ok)throw new Error("api");
+  var t=(d.content||[]).map(function(c){return c.text||""}).join(" ").trim();if(!t)throw new Error("empty");
+  hist.push({role:"user",content:q},{role:"assistant",content:t});return t}
+async function ask(q){
+  q=q.trim();if(!q)return;add(q,"u");$("aiIn").value="";
+  var w=add(UI[L()].think,"b");
+  if(key()){try{w.textContent=await ai(q);return}catch(e){w.textContent=UI[L()].fail+"\n\n"+local(q);return}}
+  setTimeout(function(){w.textContent=local(q);$("aiMsgs").scrollTop=1e9},350);
+}
+function labels(){var u=UI[L()];
+  $("aiFabT").textContent=u.fab;$("aiTitle").textContent=u.title;$("aiIn").placeholder=u.ph;
+  $("aiMode").textContent=key()?u.on:u.off;$("aiKeyT").textContent=u.keyT;$("aiKeyS").textContent=u.save;$("aiKeyD").textContent=u.del;
+  $("aiQ").innerHTML="";u.q.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){ask(t)};$("aiQ").appendChild(b)})}
+var started=false;
+function open(){$("aiBox").classList.add("on");if(!started){started=true;add(HI[L()],"b")}setTimeout(function(){$("aiIn").focus()},50)}
+$("aiFab").onclick=function(){$("aiBox").classList.contains("on")?$("aiBox").classList.remove("on"):open()};
+$("aiX").onclick=function(){$("aiBox").classList.remove("on")};
+$("aiGear").onclick=function(){$("aiKey").classList.toggle("on")};
+$("aiKeyS").onclick=function(){var v=$("aiKeyI").value.trim();if(!v)return;try{localStorage.setItem("josua_ai_key",v)}catch(e){}$("aiKeyI").value="";$("aiKey").classList.remove("on");hist=[];labels();add(UI[L()].saved,"b")};
+$("aiKeyD").onclick=function(){try{localStorage.removeItem("josua_ai_key")}catch(e){}hist=[];$("aiKey").classList.remove("on");labels();add(UI[L()].deld,"b")};
+$("aiForm").onsubmit=function(e){e.preventDefault();ask($("aiIn").value)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("aiBox").classList.remove("on")});
+labels();
+new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
+</script>
 </body>
 </html>
