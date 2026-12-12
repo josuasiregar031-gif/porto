@@ -305,28 +305,6 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
 html.hud #intro{visibility:hidden}
 html.hud:not(.reveal){overflow:hidden}
 
-/* ===== pembuka video ===== */
-html.introing #intro{display:block}
-html.introing:not(.reveal){overflow:hidden}
-html.introing:not(.reveal) .hi{animation-play-state:paused}
-#intro{display:none;position:fixed;inset:0;z-index:1000;background:#02060f;overflow:hidden;color:#cfeaff;font-family:var(--f-mono);user-select:none;-webkit-user-select:none}
-#inVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02060f;transform:scale(1.06)}
-.in-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 90% at 50% 45%,transparent 55%,rgba(2,6,15,.55) 100%)}
-.in-title{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;padding:0 16px;opacity:0;transform:scale(.94);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1);pointer-events:none;text-shadow:0 2px 22px rgba(0,20,60,.95),0 0 36px rgba(47,212,255,.45)}
-.in-title{isolation:isolate}
-.in-title::before{content:"";position:absolute;z-index:-1;left:-8%;right:-8%;top:-60%;bottom:-60%;background:radial-gradient(closest-side,rgba(2,10,26,.8),rgba(2,10,26,.5) 55%,transparent)}
-.in-title b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(30px,7vw,84px);letter-spacing:-.02em;color:#eef9ff;line-height:1}
-.in-title span{display:block;margin-top:14px;font-size:clamp(11px,1.7vmin,16px);letter-spacing:.34em;text-transform:uppercase;color:#d6f4ff;font-weight:600}
-#intro.title .in-title{opacity:1;transform:none}
-.in-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(47,212,255,.15)}
-.in-prog i{display:block;height:100%;width:0;background:#2fd4ff;box-shadow:0 0 10px #2fd4ff}
-.in-snd{position:absolute;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom,0px));font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#bfeaff;opacity:0;visibility:hidden;transition:opacity .5s;white-space:nowrap;text-shadow:0 0 8px #000}
-#intro.mute .in-snd{opacity:.9;visibility:visible;animation:tapPulse 1.8s ease-in-out infinite}
-@keyframes tapPulse{50%{opacity:.35}}
-.in-flash{position:absolute;inset:0;background:#dff6ff;opacity:0;pointer-events:none;transition:opacity .45s ease-in}
-#intro.flash .in-flash{opacity:.85}
-#intro.open{opacity:0;pointer-events:none;transition:opacity .9s ease .1s}
-#intro.open .in-flash{opacity:0;transition:opacity .9s}
 </style>
 </head>
 <body>
@@ -539,7 +517,8 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   }
   function open(){
     if(opening)return;opening=true;stopAmb();clearInterval(dtI);el.classList.add("open");
-    setTimeout(function(){cancelAnimationFrame(raf);phase=0;if(el.parentNode)el.parentNode.removeChild(el);root.classList.remove("hud");if(window.__vStart)window.__vStart()},900);
+    setTimeout(function(){root.classList.add("reveal")},250);
+    setTimeout(function(){cancelAnimationFrame(raf);phase=0;if(el.parentNode)el.parentNode.removeChild(el);root.classList.remove("introing");root.classList.remove("hud")},1300);
   }
   function loop(now){
     if(opening)return;
@@ -552,59 +531,6 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   el.addEventListener("pointerdown",unlock);
   addEventListener("keydown",unlock);
   ac();sync();if(AC&&AC.state!=="running")el.classList.add("mute");
-})();
-</script>
-<div id="intro" aria-hidden="true">
-  <video id="inVid" src="opening.mp4" muted playsinline preload="auto" disablepictureinpicture></video>
-  <div class="in-shade"></div>
-  <div class="in-title"><b>Josua Kasea Siregar</b></div>
-  <div class="in-prog"><i id="inProg"></i></div>
-  <div class="in-snd" id="inSnd" data-i="in_snd">Ketuk layar untuk menyalakan suara</div>
-  <div class="in-flash"></div>
-</div>
-<script>
-(function(){
-  var el=document.getElementById("intro"),root=document.documentElement;
-  if(!el)return;
-  if(!root.classList.contains("introing")){el.parentNode.removeChild(el);return}
-  var v=document.getElementById("inVid"),prog=document.getElementById("inProg"),done=false,playing=false,watch=0,TITLE=2.8;
-  function open(){
-    if(done)return;done=true;clearTimeout(watch);
-    el.classList.add("flash");
-    setTimeout(function(){el.classList.add("open");
-      setTimeout(function(){root.classList.add("reveal")},250);
-      setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);root.classList.remove("introing")},1300)},380);
-  }
-  function tick(){
-    if(done)return;
-    var d=v.duration||0,t=v.currentTime||0;
-    if(d){prog.style.width=(t/d*100)+"%";if(t>=d-TITLE)el.classList.add("title")}
-    requestAnimationFrame(tick);
-  }
-  function unmute(){
-    if(!v.muted){el.classList.remove("mute");return}
-    try{v.muted=false;v.volume=.85;if(!v.paused)el.classList.remove("mute")}catch(e){}
-  }
-  function start(){
-    var pr=v.play();
-    if(pr&&pr.then)pr.catch(function(){});
-  }
-  v.addEventListener("playing",function(){
-    playing=true;clearTimeout(watch);el.classList.toggle("mute",v.muted);tick();
-    /* coba nyalakan suara: berhasil bila browser mengizinkan */
-    if(v.muted){try{v.muted=false;v.volume=.85;
-      setTimeout(function(){if(v.paused){v.muted=true;v.play().catch(function(){})}},200)}catch(e){}}
-  });
-  v.addEventListener("volumechange",function(){el.classList.toggle("mute",v.muted)});
-  v.addEventListener("ended",open);
-  v.addEventListener("error",open);
-  ["pointerdown","keydown"].forEach(function(ev){addEventListener(ev,function(){if(!done)unmute()},{passive:true})});
-  /* bila video tidak mulai dalam 9 detik (koneksi lambat), langsung masuk ke situs */
-  window.__vStart=function(){
-    watch=setTimeout(function(){if(!playing)open()},9000);
-    if(v.readyState>=3)start();else{v.addEventListener("canplay",start,{once:true});try{v.load()}catch(e){}}
-  };
-  if(!root.classList.contains("hud"))window.__vStart();
 })();
 </script>
 <video id="bgVid" src="bg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
