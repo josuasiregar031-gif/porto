@@ -31,6 +31,10 @@ a{color:inherit}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.05}
 
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#bgVid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:35% 50%;z-index:-2;opacity:.42;pointer-events:none}
+@media(max-width:700px){#bgVid{opacity:.3}}
+@media (prefers-reduced-motion:reduce){#bgVid{display:none}}
+
 #bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:20}
 
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding-block:20px;flex-wrap:wrap;position:relative;z-index:2}
@@ -268,6 +272,7 @@ html.introing:not(.reveal) .hi{animation-play-state:paused}
   if(v.readyState>=3)start();else{v.addEventListener("canplay",start,{once:true});try{v.load()}catch(e){}}
 })();
 </script>
+<video id="bgVid" src="bg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div id="bar"></div>
 <div class="wrap">
