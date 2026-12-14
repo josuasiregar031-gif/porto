@@ -577,7 +577,7 @@ html.hud:not(.reveal){overflow:hidden}
   </div>
 
   <div class="stats rv">
-    <div class="stat"><strong data-n="9">0</strong><span data-i="st1">proyek web dan sistem</span></div>
+    <div class="stat"><strong data-n="10">0</strong><span data-i="st1">proyek web dan sistem</span></div>
     <div class="stat"><strong data-n="1">0</strong><span data-i="st2">paper riset</span></div>
     <div class="stat"><strong data-n="2">0</strong><span data-i="st3">kegiatan di luar kelas</span></div>
   </div>
@@ -703,7 +703,7 @@ html.hud:not(.reveal){overflow:hidden}
 </div>
 
 <script>
-var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html",PARTIKEL_URL="partikel-gestur.html",BLUR_URL="gesture-blur.html";
+var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html",PARTIKEL_URL="partikel-gestur.html",BLUR_URL="gesture-blur.html",NATAL_URL="dunia-natal.html";
 
 var T={
 id:{
@@ -806,7 +806,12 @@ var PROJECTS=[
   name:"Gesture Blur Camera",
   tag:{id:"Kamera gestur",en:"Gesture camera"},
   desc:{id:"Kamera web yang memburamkan gambar saat kamu menunjukkan tanda peace (dua jari). Turunkan tangan dan gambar kembali jelas, tanpa tombol sama sekali.",
-        en:"A webcam view that blurs the picture when you show a peace sign. Lower your hand and the image is sharp again, with no buttons at all."}}
+        en:"A webcam view that blurs the picture when you show a peace sign. Lower your hand and the image is sharp again, with no buttons at all."}},
+ {url:NATAL_URL,tech:{id:["Three.js","WebGL","Shader","Kontrol first-person"],en:["Three.js","WebGL","Shader","First-person controls"]},
+  name:"Dunia Natal",
+  tag:{id:"Dunia 3D interaktif",en:"Interactive 3D world"},
+  desc:{id:"Dunia Natal 3D yang bisa dijelajahi bebas dengan WASD dan mouse atau joystick di layar sentuh: hutan pinus bersalju, kabin kayu berperapian yang bisa dimasuki, pohon Natal besar dengan lampu kelap-kelip, dan puluhan kartu ucapan Natal yang bisa dibuka.",
+        en:"A freely explorable 3D Christmas world with WASD and mouse or a touch joystick: a snowy pine forest, an enterable log cabin with a fireplace, a giant Christmas tree with twinkling lights, and dozens of Christmas cards you can open."}}
 ];
 
 var SK=["HTML","CSS","JavaScript","Python","PyTorch","Firebase","Three.js","MediaPipe","Apps Script","Computer vision","Vision Transformer","Histopathology","Geolocation"];
@@ -1058,8 +1063,8 @@ html.introing #aiFab{display:none}
 var $=function(i){return document.getElementById(i)};
 var KB=[
 {k:"proyek project portofolio karya buat bikin apa saja what built list",
- id:"Josua punya 9 proyek: ALINE (triase bencana & rujukan RS), Cyber Marionette AR (robot 3D dikendalikan tangan), Analisis BodyWeight, Jarvis (asisten suara PC), Ghost Mode (efek menghilang), Tata Surya 3D, Portal Thermal, Partikel Gestur Tangan, dan Gesture Blur Camera. Tanya nama proyeknya untuk detail.",
- en:"Josua has 9 projects: ALINE (disaster triage & hospital referral), Cyber Marionette AR (hand-controlled 3D robot), BodyWeight Analysis, Jarvis (PC voice assistant), Ghost Mode (disappearing effect), 3D Solar System, Portal Thermal, Hand Gesture Particles, and Gesture Blur Camera. Ask about any of them for details."},
+ id:"Josua punya 10 proyek: ALINE (triase bencana & rujukan RS), Cyber Marionette AR (robot 3D dikendalikan tangan), Analisis BodyWeight, Jarvis (asisten suara PC), Ghost Mode (efek menghilang), Tata Surya 3D, Portal Thermal, Partikel Gestur Tangan, Gesture Blur Camera, dan Dunia Natal. Tanya nama proyeknya untuk detail.",
+ en:"Josua has 10 projects: ALINE (disaster triage & hospital referral), Cyber Marionette AR (hand-controlled 3D robot), BodyWeight Analysis, Jarvis (PC voice assistant), Ghost Mode (disappearing effect), 3D Solar System, Portal Thermal, Hand Gesture Particles, Gesture Blur Camera, and Dunia Natal. Ask about any of them for details."},
 {k:"aline triase bencana rumah sakit rujukan ambulans korban massal triage hospital ambulance",
  id:"ALINE (Ambulance And Local Information Network for Emergency): petugas lapangan melaporkan pasien saat kejadian korban massal, sistem memilih rumah sakit tujuan dari sisa bed dan tingkat triase, lalu lokasi petugas terkirim agar ambulans bisa menjemput. Tiap rumah sakit punya dashboard dengan login dan kapasitas bed. Teknologi: Firebase, triase warna, geolokasi, multi-peran.",
  en:"ALINE (Ambulance And Local Information Network for Emergency): field officers report patients in mass casualty incidents, the system picks the destination hospital by remaining beds and triage level, and the officer's location is sent so ambulances can find them. Each hospital has a dashboard with login and bed capacity. Tech: Firebase, color triage, geolocation, multi-role."},
