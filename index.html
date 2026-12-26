@@ -577,7 +577,7 @@ html.hud:not(.reveal){overflow:hidden}
   </div>
 
   <div class="stats rv">
-    <div class="stat"><strong data-n="10">0</strong><span data-i="st1">proyek web dan sistem</span></div>
+    <div class="stat"><strong data-n="11">0</strong><span data-i="st1">proyek web dan sistem</span></div>
     <div class="stat"><strong data-n="1">0</strong><span data-i="st2">paper riset</span></div>
     <div class="stat"><strong data-n="2">0</strong><span data-i="st3">kegiatan di luar kelas</span></div>
   </div>
@@ -703,7 +703,7 @@ html.hud:not(.reveal){overflow:hidden}
 </div>
 
 <script>
-var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html",PARTIKEL_URL="partikel-gestur.html",BLUR_URL="gesture-blur.html",NATAL_URL="dunia-natal.html";
+var BW_URL="analisis-bodyweight.html",GHOST_URL="ghost-mode.html",JARVIS_URL="jarvis.html",ALINE_URL="aline.html",CM_URL="cyber-marionette.html",SURYA_URL="tata-surya.html",PORTAL_URL="portal-thermal.html",PARTIKEL_URL="partikel-gestur.html",BLUR_URL="gesture-blur.html",NATAL_URL="dunia-natal.html",XRAY_URL="xray-anatomi.html";
 
 var T={
 id:{
@@ -811,7 +811,12 @@ var PROJECTS=[
   name:"Dunia Natal",
   tag:{id:"Dunia 3D interaktif",en:"Interactive 3D world"},
   desc:{id:"Dunia Natal 3D yang bisa dijelajahi bebas dengan WASD dan mouse atau joystick di layar sentuh: hutan pinus bersalju, kabin kayu berperapian yang bisa dimasuki, pohon Natal besar dengan lampu kelap-kelip, dan puluhan kartu ucapan Natal yang bisa dibuka.",
-        en:"A freely explorable 3D Christmas world with WASD and mouse or a touch joystick: a snowy pine forest, an enterable log cabin with a fireplace, a giant Christmas tree with twinkling lights, and dozens of Christmas cards you can open."}}
+        en:"A freely explorable 3D Christmas world with WASD and mouse or a touch joystick: a snowy pine forest, an enterable log cabin with a fireplace, a giant Christmas tree with twinkling lights, and dozens of Christmas cards you can open."}},
+  {url:XRAY_URL,tech:{id:["Three.js","MediaPipe","WebGL","Anatomi 3D"],en:["Three.js","MediaPipe","WebGL","3D anatomy"]},
+   name:"X-ray Anatomi",
+   tag:{id:"AR · Teknik Biomedis",en:"AR · Biomedical Engineering"},
+   desc:{id:"Sinar-X virtual lewat kamera web. Tengkorak, tulang tangan, lengan bawah, dan rangka dada bisa diambil dari tubuh dengan cubitan, lalu jentikan jari memunculkan nama dan penjelasan tiap bagian.",
+         en:"A virtual X-ray through the webcam. Pinch to pull the skull, hand bones, forearm or rib cage off your body, then snap your fingers to see the name and explanation of each part."}}
 ];
 
 var SK=["HTML","CSS","JavaScript","Python","PyTorch","Firebase","Three.js","MediaPipe","Apps Script","Computer vision","Vision Transformer","Histopathology","Geolocation"];
@@ -1063,8 +1068,8 @@ html.introing #aiFab{display:none}
 var $=function(i){return document.getElementById(i)};
 var KB=[
 {k:"proyek project portofolio karya buat bikin apa saja what built list",
- id:"Josua punya 10 proyek: ALINE (triase bencana & rujukan RS), Cyber Marionette AR (robot 3D dikendalikan tangan), Analisis BodyWeight, Jarvis (asisten suara PC), Ghost Mode (efek menghilang), Tata Surya 3D, Portal Thermal, Partikel Gestur Tangan, Gesture Blur Camera, dan Dunia Natal. Tanya nama proyeknya untuk detail.",
- en:"Josua has 10 projects: ALINE (disaster triage & hospital referral), Cyber Marionette AR (hand-controlled 3D robot), BodyWeight Analysis, Jarvis (PC voice assistant), Ghost Mode (disappearing effect), 3D Solar System, Portal Thermal, Hand Gesture Particles, Gesture Blur Camera, and Dunia Natal. Ask about any of them for details."},
+ id:"Josua punya 11 proyek: ALINE (triase bencana & rujukan RS), Cyber Marionette AR (robot 3D dikendalikan tangan), Analisis BodyWeight, Jarvis (asisten suara PC), Ghost Mode (efek menghilang), Tata Surya 3D, Portal Thermal, Partikel Gestur Tangan, Gesture Blur Camera, Dunia Natal, dan X-ray Anatomi. Tanya nama proyeknya untuk detail.",
+ en:"Josua has 11 projects: ALINE (disaster triage & hospital referral), Cyber Marionette AR (hand-controlled 3D robot), BodyWeight Analysis, Jarvis (PC voice assistant), Ghost Mode (disappearing effect), 3D Solar System, Portal Thermal, Hand Gesture Particles, Gesture Blur Camera, Dunia Natal, and X-ray Anatomi. Ask about any of them for details."},
 {k:"aline triase bencana rumah sakit rujukan ambulans korban massal triage hospital ambulance",
  id:"ALINE (Ambulance And Local Information Network for Emergency): petugas lapangan melaporkan pasien saat kejadian korban massal, sistem memilih rumah sakit tujuan dari sisa bed dan tingkat triase, lalu lokasi petugas terkirim agar ambulans bisa menjemput. Tiap rumah sakit punya dashboard dengan login dan kapasitas bed. Teknologi: Firebase, triase warna, geolokasi, multi-peran.",
  en:"ALINE (Ambulance And Local Information Network for Emergency): field officers report patients in mass casualty incidents, the system picks the destination hospital by remaining beds and triage level, and the officer's location is sent so ambulances can find them. Each hospital has a dashboard with login and bed capacity. Tech: Firebase, color triage, geolocation, multi-role."},
@@ -1089,6 +1094,9 @@ var KB=[
 {k:"partikel gestur particles hati heart cloud awan planet tulisan",
  id:"Partikel Gestur Tangan: 8.000 partikel 3D yang berubah bentuk mengikuti gestur tangan: awan, hati, planet bercincin, dan tulisan. Buka tangan, kepal, satu jari, atau dua jari untuk berganti bentuk.",
  en:"Hand Gesture Particles: 8,000 3D particles morph with your hand gestures into a cloud, heart, ringed planet or text. Open hand, fist, one or two fingers switch shapes."},
+{k:"xray x-ray sinar anatomi tengkorak tulang rusuk dada skull bone anatomy",
+  id:"X-ray Anatomi: sinar-X virtual lewat kamera. Tengkorak, tulang tangan, lengan bawah, dan rangka dada bisa diambil dengan cubitan, lalu jentikan jari memunculkan penjelasannya. Teknologi: Three.js, MediaPipe, WebGL.",
+  en:"X-ray Anatomi: a virtual X-ray through the camera. Pinch to pull out the skull, hand bones, forearm or rib cage, then snap your fingers for explanations. Tech: Three.js, MediaPipe, WebGL."},
 {k:"gesture blur kamera buram peace dua jari camera",
  id:"Gesture Blur Camera: kamera web yang memburamkan gambar saat kamu menunjukkan tanda peace (dua jari). Turunkan tangan dan gambar kembali jelas, tanpa tombol.",
  en:"Gesture Blur Camera: a webcam view that blurs the picture when you show a peace sign. Lower your hand and it is sharp again, no buttons."},
