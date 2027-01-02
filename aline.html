@@ -389,6 +389,18 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
     </div>
  
     <div class="card full">
+      <div class="card-title">Status Tempat Tidur (ALINE Bed)</div>
+      <p class="hint">Otomatis dari sensor di bed, atau diisi manual. Isian manual berlaku sampai Anda memilih "Ikuti sensor". Bagian ini tidak mengubah angka kapasitas di bawah.</p>
+      <div class="capnow" id="bedSum"></div>
+      <div id="bedList"></div>
+      <form id="formBed" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <input type="text" id="bedNama" class="fc" placeholder="Nama bed, mis. Bed 2" maxlength="30" required style="flex:1;min-width:160px">
+        <button class="btn btn-light" type="submit">Tambah bed manual</button>
+      </form>
+      <p class="note">Kode RS untuk diisi di alat ESP32: <b id="bedKode"></b></p>
+    </div>
+
+    <div class="card full">
       <div class="card-title">Kapasitas Rumah Sakit Anda</div>
       <div class="capnow" id="capNow"></div>
       <div class="two">
@@ -1006,6 +1018,7 @@ function renderRujukan(){
   }).join('');
 }
 function renderCap(){
+  renderBed();
   const L=state.lap[myId()], box=$('capNow');
   if(!L){ box.innerHTML='<span class="badge b-gray">Kapasitas belum dilaporkan</span><span>Isi form di bawah agar petugas lapangan bisa melihat kondisi RS Anda.</span>'; return; }
   const stale=Date.now()-L.ts>STALE_MS;
@@ -1314,9 +1327,60 @@ $('btnHapusTiba').addEventListener('click',()=>{
   if(confirm(`Hapus ${ids.length} riwayat pasien yang sudah tiba di RS dari daftar Anda? Data di dashboard rumah sakit tidak ikut terhapus.`)) hapusRiwayat(ids);
 });
  
+/* ============ STATUS BED (sensor ESP32 + manual) ============ */
+const BED_LS='aline_bed', SENSOR_TIMEOUT=60000; // sensor dianggap terputus bila 60 detik tanpa kabar
+state.bed=jget(BED_LS,{});
+function bedWrite(rs,id,data){
+  const beds=state.bed[rs]||(state.bed[rs]={});
+  if(data===null) delete beds[id]; else beds[id]=Object.assign({},beds[id],data);
+  try{ localStorage.setItem(BED_LS,JSON.stringify(state.bed)); }catch(e){}
+  renderBed();
+  if(!CLOUD.on) return;
+  const base='bed/'+encK(rs)+'/'+encK(id), up={};
+  if(data===null) up[base]=null; else for(const f in data) up[base+'/'+f]=data[f];
+  Object.keys(up).forEach(k=>setAt(CLOUD.data,'/'+k,up[k]));
+  fetch(FB()+'/.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(up)})
+    .then(r=>{ if(!r.ok) throw new Error(r.status); })
+    .catch(()=>toast('Gagal mengirim status bed ke server.','err'));
+}
+function renderBed(){
+  if(!isRS()) return;
+  const rs=state.session.key, beds=Object.entries(state.bed[rs]||{}).sort((a,b)=>a[0].localeCompare(b[0],'id',{numeric:true}));
+  $('bedKode').textContent=rs;
+  let kosong=0, pasti=0;
+  const html=beds.map(([id,b])=>{
+    const adaSensor=b.seen!=null, hidup=adaSensor&&Date.now()-b.seen<SENSOR_TIMEOUT, manual=b.manual!=null;
+    const terisi=manual?b.manual:(hidup?b.sensor:null);
+    if(terisi!==null&&terisi!==undefined){ pasti++; if(!terisi) kosong++; }
+    const status=terisi==null?'<span class="badge b-warn">TIDAK DIKETAHUI</span>':terisi?'<span class="badge b-bad">TERISI</span>':'<span class="badge b-ok">KOSONG</span>';
+    const sumber=manual?'Diisi manual':hidup?'Otomatis (sensor)':'Sensor terputus';
+    const beda=manual&&hidup&&b.sensor!==b.manual?'<span class="badge b-warn">sensor membaca '+(b.sensor?'terisi':'kosong')+'</span>':'';
+    const btn=(aksi,teks,cls)=>`<button type="button" class="btn ${cls} btn-sm" data-bed="${esc(id)}" data-aksi="${aksi}">${teks}</button>`;
+    return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+      <b style="flex:1;min-width:90px">${esc(b.nama||id)}</b>${status}<span style="color:var(--muted)">${sumber}</span>${beda}
+      ${btn('isi','Terisi','btn-tolak')}${btn('kosong','Kosong','btn-acc')}${manual&&adaSensor?btn('auto','Ikuti sensor','btn-light'):''}${!hidup?btn('hapus','Hapus','btn-light'):''}</div>`;
+  }).join('');
+  $('bedList').innerHTML=html||'<div class="empty">Belum ada bed. Nyalakan alat atau tambahkan manual.</div>';
+  $('bedSum').innerHTML=beds.length?`<b>Bed kosong: ${kosong} dari ${beds.length}</b>${pasti<beds.length?`<span class="badge b-warn">${beds.length-pasti} belum diketahui</span>`:''}`:'';
+}
+$('bedList').addEventListener('click',e=>{
+  const t=e.target.closest('button[data-aksi]'); if(!t||!isRS()) return;
+  const rs=state.session.key, id=t.dataset.bed, a=t.dataset.aksi;
+  if(a==='hapus'){ if(confirm('Hapus bed ini?')) bedWrite(rs,id,null); return; }
+  bedWrite(rs,id,{manual:a==='auto'?null:a==='isi'});
+});
+$('formBed').addEventListener('submit',e=>{
+  e.preventDefault(); if(!isRS()) return;
+  const nama=$('bedNama').value.trim(), id=norm(nama), rs=state.session.key;
+  if(!id) return;
+  if((state.bed[rs]||{})[id]){ toast('Bed dengan nama itu sudah ada.','err'); return; }
+  bedWrite(rs,id,{nama,manual:false}); e.target.reset();
+});
+setInterval(renderBed,5000);
+
 /* ============ ONLINE (Firebase Realtime Database, REST + streaming) ============ */
 const CLOUD={ on:!!String(FIREBASE_URL).trim(), ready:false, ok:false, applying:false, dirty:{}, timer:null,
-  data:{rujukan:{},lap:{},rsloc:{},akun:{}} };
+  data:{rujukan:{},lap:{},rsloc:{},akun:{},bed:{}} };
 const FB=()=>String(FIREBASE_URL).trim().replace(/\/+$/,'');
 const encK=k=>String(k).replace(/[%.$#\[\]\/]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0'));
 const CPATH=()=>({[LS.rjk]:'rujukan',[LS.lap]:'lap',[LS.rloc]:'rsloc',[LS.acc]:'akun'});
@@ -1370,6 +1434,8 @@ function cloudRebuild(){
   ['lap','rsloc'].forEach(n=>{ const o={}; Object.values(D[n]||{}).forEach(r=>{ const id=r._id; if(id==null) return; delete r._id; o[id]=r; }); L[n]=o; });
   state.lap=L.lap; state.rloc=L.rsloc;
   state.acc=Object.values(D.akun||{});
+  state.bed=D.bed||{};
+  try{ localStorage.setItem(BED_LS,JSON.stringify(state.bed)); }catch(e){}
   try{ localStorage.setItem(LS.rjk,JSON.stringify(state.rujukan)); localStorage.setItem(LS.lap,JSON.stringify(state.lap));
        localStorage.setItem(LS.rloc,JSON.stringify(state.rloc)); localStorage.setItem(LS.acc,JSON.stringify(state.acc)); }catch(e){}
   CLOUD.applying=false;
@@ -1415,6 +1481,7 @@ function tryRestore(){
 
 /* ============ LIVE ============ */
 window.addEventListener('storage',e=>{
+  if(e.key===BED_LS){ state.bed=jget(BED_LS,{}); renderBed(); }
   if(e.key===LS.lap){ state.lap=jget(LS.lap,{}); autoPick(false); renderAll(); }
   if(e.key===LS.rjk){
     const before=state.rujukan.length; state.rujukan=jget(LS.rjk,[]); renderAll();
