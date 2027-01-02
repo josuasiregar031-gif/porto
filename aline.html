@@ -1479,8 +1479,9 @@ function renderBed(){
     g.total++; if(terisi===false) g.kosong++;
     const pindah=`<select class="fc" data-bed="${esc(id)}" aria-label="Ruangan ${esc(b.nama||id)}" style="width:auto">${RUANG.map(x=>`<option value="${x}"${x===ruang?' selected':''}>${x==='IGD'?'IGD / UGD':x}</option>`).join('')}</select>`;
     const btn=(aksi,teks,cls)=>`<button type="button" class="btn ${cls} btn-sm" data-bed="${esc(id)}" data-aksi="${aksi}">${teks}</button>`;
-    g.baris+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
-      <b style="flex:1;min-width:90px">${esc(b.nama||id)}</b>${status}<span style="color:var(--muted)">${sumber}</span>${beda}${pindah}
+    const warna=terisi==null?['#fffbeb','#d97706']:terisi?['#fee2e2','#c62828']:['#ecfdf5','#059669'];
+    g.baris+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px;margin-top:8px;border:2px solid ${warna[1]};border-radius:12px;background:${warna[0]};color:#1f2937">
+      <b style="flex:1;min-width:90px;font-size:1.15rem">${esc(b.nama||id)}</b><b style="font-size:1.25rem;letter-spacing:1px;color:${warna[1]}">${terisi==null?'TIDAK DIKETAHUI':terisi?'TERISI':'KOSONG'}</b><span style="color:var(--muted)">${sumber}</span>${beda}${pindah}
       ${btn('isi','Terisi','btn-tolak')}${btn('kosong','Kosong','btn-acc')}${manual&&adaSensor?btn('auto','Ikuti sensor','btn-light'):''}${!hidup?btn('hapus','Hapus','btn-light'):''}</div>`;
   });
   const html=RUANG.filter(x=>grup[x]).map(x=>`<h4 style="margin:14px 0 2px">${x==='IGD'?'IGD / UGD':x} <span style="font-weight:500;color:var(--muted)">(kosong ${grup[x].kosong} dari ${grup[x].total})</span></h4>${grup[x].baris}`).join('');
