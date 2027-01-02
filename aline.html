@@ -396,7 +396,7 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
  
     <div class="card full">
       <div class="card-title">Status Tempat Tidur (ALINE Bed)</div>
-      <p class="hint">Otomatis dari sensor di bed, atau diisi manual. Isian manual berlaku sampai Anda memilih "Ikuti sensor". Bagian ini tidak mengubah angka kapasitas di bawah.</p>
+      <p class="hint">Otomatis dari sensor di bed, atau diisi manual. Isian manual berlaku sampai Anda memilih "Ikuti sensor". Bed IGD dan ICU di sini otomatis mengisi angka kapasitas di bawah.</p>
       <div class="capnow" id="bedSum"></div>
       <div id="bedList"></div>
       <form id="formBed" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -1372,6 +1372,64 @@ $('btnRekap').addEventListener('click',()=>{
   document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 
+/* ============ ALARM RUJUKAN BARU ============ */
+const alarm={diam:new Set(), bunyi:new Set(), ctx:null};
+function audioSiap(){
+  try{ if(!alarm.ctx) alarm.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(alarm.ctx.state==='suspended') alarm.ctx.resume(); }catch(e){}
+}
+document.addEventListener('pointerdown',audioSiap); document.addEventListener('keydown',audioSiap);
+function bip(n){
+  const c=alarm.ctx; if(!c||c.state!=='running') return;
+  for(let i=0;i<n;i++){
+    const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+i*0.35;
+    o.type='square'; o.frequency.value=i%2?660:990; g.gain.value=0.15;
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.25);
+  }
+}
+const alarmBox=document.createElement('div');
+alarmBox.id='alarmBox'; alarmBox.setAttribute('role','alert'); alarmBox.hidden=true;
+alarmBox.style.cssText='position:fixed;top:12px;left:12px;right:12px;z-index:9999;background:#b91c1c;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+alarmBox.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b id="alarmTeks" style="flex:1"></b><button type="button" class="btn btn-light btn-sm" id="alarmStop">Matikan alarm</button></div>';
+document.body.appendChild(alarmBox);
+function cekAlarm(){
+  const baru=isRS()?myRujukan().filter(r=>r.status==='Menunggu'&&!alarm.diam.has(r.id)):[];
+  alarmBox.hidden=!baru.length;
+  if(!baru.length) return;
+  const merah=baru.filter(r=>r.triase==='Merah').length;
+  const suara=alarm.ctx&&alarm.ctx.state==='running';
+  $('alarmTeks').textContent=baru.length+' rujukan menunggu'+(merah?', '+merah+' triase MERAH':'')+(suara?'':' (klik di mana saja untuk mengaktifkan bunyi)');
+  const belum=baru.filter(r=>!alarm.bunyi.has(r.id));
+  if(suara&&(merah||belum.length)){ bip(merah?6:2); belum.forEach(r=>alarm.bunyi.add(r.id)); if(navigator.vibrate) navigator.vibrate([300,100,300]); }
+}
+$('alarmStop').addEventListener('click',()=>{ myRujukan().forEach(r=>alarm.diam.add(r.id)); cekAlarm(); });
+setInterval(cekAlarm,3000);
+
+/* ============ BED -> KAPASITAS ============ */
+function syncKapasitas(){
+  if(!isRS()) return;
+  const id=myId(), inU=$('lapUGD'), inI=$('lapICU');
+  const beds=Object.values(state.bed[state.session.key]||{});
+  const kosong=ruang=>beds.filter(b=>{
+    if((b.ruang||b.ruangAlat)!==ruang) return false;
+    const hidup=b.seen!=null&&Date.now()-b.seen<SENSOR_TIMEOUT;
+    return (b.manual!=null?b.manual:(hidup?b.sensor:null))===false;
+  }).length;
+  const adaU=beds.some(b=>(b.ruang||b.ruangAlat)==='IGD'), adaI=beds.some(b=>(b.ruang||b.ruangAlat)==='ICU');
+  const L=state.lap[id];
+  // tanpa laporan awal, angka hanya dibuat bila bed IGD dan ICU sama-sama ada
+  const aktif=!!id&&(!!L||(adaU&&adaI));
+  inU.readOnly=aktif&&adaU; inI.readOnly=aktif&&adaI;
+  inU.title=inU.readOnly?'Dihitung dari daftar bed IGD':''; inI.title=inI.readOnly?'Dihitung dari daftar bed ICU':'';
+  if(!aktif||(!adaU&&!adaI)||(CLOUD.on&&!CLOUD.ready)) return;
+  // pasien Merah/Kuning yang sudah di-ACC tapi belum tiba tetap memesan satu bed IGD
+  const dipesan=myRujukan().filter(r=>r.status==='Diterima'&&(r.triase==='Merah'||r.triase==='Kuning')).length;
+  const ugd=adaU?Math.max(0,kosong('IGD')-dipesan):L.ugd, icu=adaI?kosong('ICU'):L.icu;
+  if(inU.readOnly) inU.value=ugd; if(inI.readOnly) inI.value=icu;
+  if(L&&L.ugd===ugd&&L.icu===icu) return;
+  state.lap[id]=Object.assign({bedah:false},L,{ugd,icu,ts:Date.now(),rep:Date.now(),by:'Daftar bed (otomatis)',src:'bed'});
+  saveLap(); renderAll();
+}
+
 /* ============ STATUS BED (sensor ESP32 + manual) ============ */
 const BED_LS='aline_bed', SENSOR_TIMEOUT=60000; // sensor dianggap terputus bila 60 detik tanpa kabar
 state.bed=jget(BED_LS,{});
@@ -1390,6 +1448,7 @@ function bedWrite(rs,id,data){
 }
 function renderBed(){
   if(!isRS()) return;
+  syncKapasitas();
   const rs=state.session.key, beds=Object.entries(state.bed[rs]||{}).sort((a,b)=>a[0].localeCompare(b[0],'id',{numeric:true}));
   $('bedKode').textContent=rs;
   let kosong=0, pasti=0;
