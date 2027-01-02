@@ -385,6 +385,11 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
         </div>
       </div>
       <p class="hint">Hanya rujukan yang ditujukan ke rumah sakit Anda yang tampil. ACC pasien Merah/Kuning mengurangi bed UGD otomatis bila kapasitas sudah dilaporkan.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px">
+        <label>Dari<input type="date" id="rekDari" class="fc"></label>
+        <label>Sampai<input type="date" id="rekSampai" class="fc"></label>
+        <button type="button" class="btn btn-tiba btn-sm" id="btnRekap">Unduh Rekap (Excel)</button>
+      </div>
       <div id="rujukanContainer"></div>
     </div>
  
@@ -1327,6 +1332,23 @@ $('btnHapusTiba').addEventListener('click',()=>{
   if(confirm(`Hapus ${ids.length} riwayat pasien yang sudah tiba di RS dari daftar Anda? Data di dashboard rumah sakit tidak ikut terhapus.`)) hapusRiwayat(ids);
 });
  
+/* ============ REKAP RUJUKAN (CSV untuk Excel) ============ */
+$('btnRekap').addEventListener('click',()=>{
+  if(!isRS()) return;
+  const a=$('rekDari').value, b=$('rekSampai').value;
+  const dari=a?new Date(a+'T00:00:00').getTime():0, sampai=b?new Date(b+'T23:59:59.999').getTime():Infinity;
+  const data=myRujukan().filter(r=>r.ts>=dari&&r.ts<=sampai).sort((x,y)=>x.ts-y.ts);
+  if(!data.length){ toast('Tidak ada rujukan pada tanggal tersebut.','info'); return; }
+  // awalan ' mencegah isian teks dijalankan Excel sebagai rumus
+  const sel=v=>{ let t=String(v??''); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
+  const kolom=['No','Tanggal','Jam','ID','Nama pasien','Usia','Jenis kelamin','Gol. darah','Triase','Status','Petugas','Ciri fisik','Kondisi medis','Luka dalam','Luka luar'];
+  const baris=data.map((r,i)=>[i+1,new Date(r.ts).toLocaleDateString('id-ID'),jam(r.ts),r.id,r.nama,r.usia,r.jk,r.golDarah,r.triase,r.status,r.petugas,r.ciri,r.kondisi,r.lukaDalam,r.lukaLuar]);
+  const csv='\ufeff'+[kolom,...baris].map(x=>x.map(sel).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const el=document.createElement('a'); el.href=url; el.download='rekap-rujukan-ALINE-'+new Date().toLocaleDateString('sv-SE')+'.csv';
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
 /* ============ STATUS BED (sensor ESP32 + manual) ============ */
 const BED_LS='aline_bed', SENSOR_TIMEOUT=60000; // sensor dianggap terputus bila 60 detik tanpa kabar
 state.bed=jget(BED_LS,{});
