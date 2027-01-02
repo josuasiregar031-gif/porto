@@ -1446,11 +1446,25 @@ function bedWrite(rs,id,data){
     .then(r=>{ if(!r.ok) throw new Error(r.status); })
     .catch(()=>toast('Gagal mengirim status bed ke server.','err'));
 }
+const statusLalu={};
+function alertBed(rs,beds){
+  beds.forEach(([id,b])=>{
+    const hidup=b.seen!=null&&Date.now()-b.seen<SENSOR_TIMEOUT;
+    const t=b.manual!=null?b.manual:(hidup?b.sensor:null), k=rs+'/'+id, lama=statusLalu[k];
+    if(t==null) return; // sensor terputus: tunggu status berikutnya
+    statusLalu[k]=t;
+    if(lama===undefined||lama===t) return;
+    const r=b.ruang||b.ruangAlat||'Lainnya';
+    toast((r==='IGD'?'IGD / UGD':r)+' - '+(b.nama||id)+': '+(t?'TERISI':'KOSONG'),t?'err':'ok');
+    bip(t?2:1);
+  });
+}
 function renderBed(){
   if(!isRS()) return;
   syncKapasitas();
   const rs=state.session.key, beds=Object.entries(state.bed[rs]||{}).sort((a,b)=>a[0].localeCompare(b[0],'id',{numeric:true}));
   $('bedKode').textContent=rs;
+  alertBed(rs,beds);
   let kosong=0, pasti=0;
   const RUANG=['IGD','ICU','HCU','Rawat Inap','Isolasi','Lainnya'], grup={};
   beds.forEach(([id,b])=>{
