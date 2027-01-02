@@ -227,7 +227,7 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
  
       <form id="formRSLogin">
         <div class="fg"><label>Nama Rumah Sakit</label>
-          <input type="text" id="lgNama" class="fc" list="dlAkun" placeholder="Ketik nama rumah sakit Anda" autocomplete="off" required></div>
+          <input type="text" id="lgNama" class="fc" placeholder="Ketik nama rumah sakit Anda" autocomplete="off" required></div>
         <div class="fg"><label>Kata Sandi</label>
           <div class="pw"><input type="password" id="lgPass" class="fc" required autocomplete="current-password"><button type="button" data-eye="lgPass">Lihat</button></div></div>
         <button class="btn btn-primary" type="submit">MASUK</button>
@@ -236,7 +236,7 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
       <form id="formRSReset" hidden>
         <p class="hint">Lupa sandi? Atur ulang dengan kode pendaftaran RS, atau hapus akun lalu daftar ulang.</p>
         <div class="fg"><label>Nama Rumah Sakit</label>
-          <input type="text" id="rsNama2" class="fc" list="dlAkun" placeholder="Nama RS yang sudah terdaftar" autocomplete="off" required></div>
+          <input type="text" id="rsNama2" class="fc" placeholder="Nama RS yang sudah terdaftar" autocomplete="off" required></div>
         <div class="fg"><label>Kode Pendaftaran RS</label>
           <input type="text" id="rsKode2" class="fc" placeholder="Diberikan oleh posko / admin" autocomplete="off" required></div>
         <div class="fg"><label>Sandi Baru (min. 6)</label>
@@ -572,6 +572,27 @@ function renderDatalists(){
   $('dlAkun').innerHTML=state.acc.map(a=>`<option value="${esc(a.nama)}">`).join('');
 }
  
+/* ===== Saran nama RS yang sudah punya akun (kolom Masuk & Lupa sandi) ===== */
+['lgNama','rsNama2'].forEach(idIn=>{
+  const inp=$(idIn), box=document.createElement('div');
+  box.hidden=true;
+  box.style.cssText='border:1px solid var(--border);border-radius:10px;background:#fff;max-height:220px;overflow:auto;margin-top:4px;text-align:left';
+  inp.insertAdjacentElement('afterend',box);
+  const tampil=()=>{
+    const toks=inp.value.trim().split(/\s+/).map(norm).filter(Boolean);
+    const m=state.acc.filter(a=>toks.every(t=>norm(a.nama).includes(t)));
+    box.innerHTML=m.length
+      ? m.map(a=>`<button type="button" data-nama="${esc(a.nama)}" style="display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer">${esc(a.nama)}</button>`).join('')
+      : `<div style="padding:10px 12px;color:var(--muted)">${CLOUD.on&&!CLOUD.ready?'Masih menghubungkan ke server…':'Belum ada akun dengan nama itu. Buka tab "Daftar akun RS baru".'}</div>`;
+    box.hidden=false;
+  };
+  inp.addEventListener('input',tampil);
+  inp.addEventListener('focus',tampil);
+  inp.addEventListener('blur',()=>setTimeout(()=>{ box.hidden=true; },150));
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{ const b=e.target.closest('button[data-nama]'); if(!b) return; inp.value=b.dataset.nama; box.hidden=true; });
+});
+
 /* ===== Daftar SEMUA RS (se-Indonesia) untuk pendaftaran akun ===== */
 const ALL_KEY='triase_allrs_v1', ALL_TTL=7*864e5;
 state.allHosp=[]; state.allLoading=false; state.allErr=false;
