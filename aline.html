@@ -182,6 +182,7 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
 .sug{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .sug button{border:1px solid var(--border);background:#f8fafc;border-radius:999px;padding:4px 10px;font-size:.76rem;cursor:pointer;color:var(--primary);font-weight:600}
 .sug button:hover{background:#eff6ff}
+#bedSum[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -399,6 +400,7 @@ code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.8rem}
       <div class="capnow" id="bedSum"></div>
       <div id="bedList"></div>
       <form id="formBed" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <select id="bedRuang" class="fc" aria-label="Ruangan" style="width:auto"><option value="IGD">IGD / UGD</option><option>ICU</option><option>HCU</option><option>Rawat Inap</option><option>Isolasi</option><option>Lainnya</option></select>
         <input type="text" id="bedNama" class="fc" placeholder="Nama bed, mis. Bed 2" maxlength="30" required style="flex:1;min-width:160px">
         <button class="btn btn-light" type="submit">Tambah bed manual</button>
       </form>
@@ -1370,18 +1372,26 @@ function renderBed(){
   const rs=state.session.key, beds=Object.entries(state.bed[rs]||{}).sort((a,b)=>a[0].localeCompare(b[0],'id',{numeric:true}));
   $('bedKode').textContent=rs;
   let kosong=0, pasti=0;
-  const html=beds.map(([id,b])=>{
+  const RUANG=['IGD','ICU','HCU','Rawat Inap','Isolasi','Lainnya'], grup={};
+  beds.forEach(([id,b])=>{
     const adaSensor=b.seen!=null, hidup=adaSensor&&Date.now()-b.seen<SENSOR_TIMEOUT, manual=b.manual!=null;
     const terisi=manual?b.manual:(hidup?b.sensor:null);
     if(terisi!==null&&terisi!==undefined){ pasti++; if(!terisi) kosong++; }
     const status=terisi==null?'<span class="badge b-warn">TIDAK DIKETAHUI</span>':terisi?'<span class="badge b-bad">TERISI</span>':'<span class="badge b-ok">KOSONG</span>';
     const sumber=manual?'Diisi manual':hidup?'Otomatis (sensor)':'Sensor terputus';
     const beda=manual&&hidup&&b.sensor!==b.manual?'<span class="badge b-warn">sensor membaca '+(b.sensor?'terisi':'kosong')+'</span>':'';
+    const r=b.ruang||b.ruangAlat, ruang=RUANG.includes(r)?r:'Lainnya';
+    const g=grup[ruang]||(grup[ruang]={baris:'',total:0,kosong:0});
+    g.total++; if(terisi===false) g.kosong++;
+    const pindah=`<select class="fc" data-bed="${esc(id)}" aria-label="Ruangan ${esc(b.nama||id)}" style="width:auto">${RUANG.map(x=>`<option value="${x}"${x===ruang?' selected':''}>${x==='IGD'?'IGD / UGD':x}</option>`).join('')}</select>`;
     const btn=(aksi,teks,cls)=>`<button type="button" class="btn ${cls} btn-sm" data-bed="${esc(id)}" data-aksi="${aksi}">${teks}</button>`;
-    return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
-      <b style="flex:1;min-width:90px">${esc(b.nama||id)}</b>${status}<span style="color:var(--muted)">${sumber}</span>${beda}
+    g.baris+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+      <b style="flex:1;min-width:90px">${esc(b.nama||id)}</b>${status}<span style="color:var(--muted)">${sumber}</span>${beda}${pindah}
       ${btn('isi','Terisi','btn-tolak')}${btn('kosong','Kosong','btn-acc')}${manual&&adaSensor?btn('auto','Ikuti sensor','btn-light'):''}${!hidup?btn('hapus','Hapus','btn-light'):''}</div>`;
-  }).join('');
+  });
+  const html=RUANG.filter(x=>grup[x]).map(x=>`<h4 style="margin:14px 0 2px">${x==='IGD'?'IGD / UGD':x} <span style="font-weight:500;color:var(--muted)">(kosong ${grup[x].kosong} dari ${grup[x].total})</span></h4>${grup[x].baris}`).join('');
+  if($('bedList').contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return; // jangan tutup pilihan yang sedang dibuka
+  $('bedSum').hidden=!beds.length;
   $('bedList').innerHTML=html||'<div class="empty">Belum ada bed. Nyalakan alat atau tambahkan manual.</div>';
   $('bedSum').innerHTML=beds.length?`<b>Bed kosong: ${kosong} dari ${beds.length}</b>${pasti<beds.length?`<span class="badge b-warn">${beds.length-pasti} belum diketahui</span>`:''}`:'';
 }
@@ -1393,10 +1403,15 @@ $('bedList').addEventListener('click',e=>{
 });
 $('formBed').addEventListener('submit',e=>{
   e.preventDefault(); if(!isRS()) return;
-  const nama=$('bedNama').value.trim(), id=norm(nama), rs=state.session.key;
-  if(!id) return;
-  if((state.bed[rs]||{})[id]){ toast('Bed dengan nama itu sudah ada.','err'); return; }
-  bedWrite(rs,id,{nama,manual:false}); e.target.reset();
+  const nama=$('bedNama').value.trim(), ruang=$('bedRuang').value, rs=state.session.key;
+  if(!norm(nama)) return;
+  const id=norm(ruang+nama);
+  if((state.bed[rs]||{})[id]){ toast('Bed dengan nama itu sudah ada di ruangan ini.','err'); return; }
+  bedWrite(rs,id,{nama,ruang,manual:false}); $('bedNama').value='';
+});
+$('bedList').addEventListener('change',e=>{
+  const t=e.target.closest('select[data-bed]'); if(!t||!isRS()) return;
+  t.blur(); bedWrite(state.session.key,t.dataset.bed,{ruang:t.value});
 });
 setInterval(renderBed,5000);
 

@@ -7,7 +7,8 @@
 const char* WIFI_SSID = "NAMA_WIFI";      // WiFi 2,4 GHz
 const char* WIFI_PASS = "SANDI_WIFI";
 const char* KODE_RS   = "KODE_RS";        // lihat di panel RS pada web ALINE
-const char* BED_ID    = "bed1";
+const char* BED_ID    = "igdbed1";     // unik per bed, huruf kecil tanpa spasi
+const char* RUANG     = "IGD";         // IGD, ICU, HCU, Rawat Inap, Isolasi, atau Lainnya
 const char* BED_NAMA  = "Bed 1";
 const char* DB_URL    = "https://aline-26899-default-rtdb.asia-southeast1.firebasedatabase.app";
 
@@ -22,7 +23,7 @@ bool kirim() {
   String url = String(DB_URL) + "/bed/" + KODE_RS + "/" + BED_ID + ".json";
   if (!http.begin(client, url)) return false;
   http.addHeader("Content-Type", "application/json");
-  String body = String("{\"nama\":\"") + BED_NAMA + "\",\"sensor\":" +
+  String body = String("{\"nama\":\"") + BED_NAMA + "\",\"ruangAlat\":\"" + RUANG + "\",\"sensor\":" +
                 (terisi ? "true" : "false") + ",\"seen\":{\".sv\":\"timestamp\"}}";
   int kode = http.PATCH(body);
   Serial.printf("Kirim %s -> HTTP %d\n", terisi ? "TERISI" : "KOSONG", kode);
